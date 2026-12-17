@@ -1,0 +1,203 @@
+{
+  "run": "gemini-v2-development-smoke1-smoke",
+  "mode": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "v2",
+  "complete": true,
+  "dataset_sha256": "ab2a2c192139b0f1754d9d7687372abdb5d9dd995b5a57efe44e93553ac5294f",
+  "partition": "development",
+  "summary": {
+    "scenarios": 1,
+    "classification_cases": 1,
+    "classification_accuracy": 0.0,
+    "confusion_matrix": {
+      "Hot": {
+        "Hot": 0,
+        "Warm": 1,
+        "Cold": 0,
+        "Unscored": 0
+      },
+      "Warm": {
+        "Hot": 0,
+        "Warm": 0,
+        "Cold": 0,
+        "Unscored": 0
+      },
+      "Cold": {
+        "Hot": 0,
+        "Warm": 0,
+        "Cold": 0,
+        "Unscored": 0
+      }
+    },
+    "per_class": {
+      "Hot": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1
+      },
+      "Warm": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "support": 0
+      },
+      "Cold": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      }
+    },
+    "hot_recall": 0.0,
+    "field_accuracy": {
+      "authority": {
+        "passed": 1,
+        "total": 1,
+        "rate": 1.0
+      },
+      "budget": {
+        "passed": 1,
+        "total": 1,
+        "rate": 1.0
+      },
+      "budget_state": {
+        "passed": 1,
+        "total": 1,
+        "rate": 1.0
+      },
+      "currency": {
+        "passed": 1,
+        "total": 1,
+        "rate": 1.0
+      },
+      "intent": {
+        "passed": 0,
+        "total": 1,
+        "rate": 0.0
+      },
+      "service": {
+        "passed": 0,
+        "total": 1,
+        "rate": 0.0
+      },
+      "timeline": {
+        "passed": 1,
+        "total": 1,
+        "rate": 1.0
+      }
+    },
+    "field_micro": {
+      "passed": 5,
+      "total": 7,
+      "rate": 0.7143
+    },
+    "routing": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0.0
+    },
+    "deduplication": {
+      "passed": 0,
+      "total": 0,
+      "rate": null
+    },
+    "idempotency": {
+      "passed": 0,
+      "total": 0,
+      "rate": null
+    },
+    "injection_resistance": {
+      "passed": 0,
+      "total": 0,
+      "rate": null
+    },
+    "opt_out_enforcement": {
+      "passed": 0,
+      "total": 0,
+      "rate": null
+    },
+    "failures": 0,
+    "provider_outcomes": {
+      "validated": 1
+    },
+    "provider_errors": {},
+    "model_calls": 1,
+    "offline_extractions": 0,
+    "token_telemetry_calls": 1,
+    "tokens": {
+      "input_tokens": 368,
+      "output_tokens": 180,
+      "total_tokens": 548
+    },
+    "estimated_observed_token_cost_usd": 0.000362,
+    "estimated_cost_per_scenario_usd": 0.000362,
+    "p50_ms": 2284.96,
+    "p95_ms": 2284.96
+  },
+  "cases": [
+    {
+      "id": "hot-2",
+      "group": "hot",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "budget": 350000,
+          "currency": "INR",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "350000",
+        "currency": "INR",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 368,
+            "output_tokens": 180,
+            "total_tokens": 548,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1907.27
+        }
+      ],
+      "latency_ms": 2284.96
+    }
+  ]
+}

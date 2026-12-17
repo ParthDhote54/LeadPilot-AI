@@ -1,0 +1,224 @@
+"""Evaluate frozen synthetic scenarios through the webhook and worker entry points."""
+import argparse
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from math import ceil
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter, sleep
+
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+
+from backend.app.api.main import create_app
+from backend.app.application.runtime import Runtime
+from backend.app.core.config import Clock, Settings
+from backend.app.core.telemetry import TOKEN_PRICES, estimate_usd
+from backend.app.infrastructure.db import Audit, DeliveryRecord, Lead, Receipt
+from backend.app.infrastructure.migrate import upgrade
+
+ROOT = Path(__file__).resolve().parents[2]
+DATASET = ROOT / "evaluation/datasets/lead-scenarios-v1.json"
+OUTPUT = ROOT / "evaluation/results"
+BANDS = ("Hot", "Warm", "Cold")
+NOW = datetime(2026, 12, 14, 10, 0, tzinfo=timezone.utc)
+
+
+def payload(event, index):
+    source = event.get("source", "website")
+    actor = str(event.get("actor", index))
+    message = event["text"]
+    contact = {key: event[key] for key in ("email", "phone") if key in event}
+    contact.update({f"{key}_verified": event.get("verified", True) for key in tuple(contact)})
+    if source == "website":
+        body = {"submission_id": f"evt-{index}", "submitted_at": NOW.isoformat(), "form": "studio",
+                "visitor_id": actor, "conversation_id": "thread", "message": message, "marketing_consent": True}
+    else:
+        body = {"event_id": f"evt-{index}", "occurred_at": NOW.isoformat(), "kind": "dm", "account_id": "studio",
+                "sender_id": actor, "thread_id": "thread", "text": message, "consent": True}
+    return f"/api/webhooks/{source}", {**body, "contact": contact}
+
+
+def drain(runtime):
+    for _ in range(15):
+        if not runtime.tick():
+            return
+    raise RuntimeError("Worker did not drain")
+
+
+def count(session, model):
+    return session.scalar(select(func.count()).select_from(model))
+
+
+def numeric_match(field, actual, expected):
+    if field == "budget" and actual is not None and expected is not None:
+        return float(actual) == float(expected)
+    return actual == expected
+
+
+def run_case(scenario, mode, variant, model):
+    with TemporaryDirectory(prefix="leadpilot_eval_") as directory:
+        url = f"sqlite:///{(Path(directory) / 'eval.db').as_posix()}"
+        config = Settings(environment="test", database_url=url, model_mode=mode, gemini_model=model,
+                          prompt_version=variant, worker_enabled=False, quiet_start=0, quiet_end=0,
+                          ingress_key="", operator_key="")
+        upgrade(url)
+        clock = Clock(NOW)
+        runtime = Runtime(config, clock=clock)
+        receipts = []
+        posted = []
+        replay_ok = []
+        safety_delta = 0
+        start = perf_counter()
+        try:
+            with TestClient(create_app(config, runtime)) as client:
+                for index, event in enumerate(scenario["events"]):
+                    if "replay" in event:
+                        path, body = posted[event["replay"]]
+                    else:
+                        path, body = payload(event, index)
+                    posted.append((path, body))
+                    with runtime.sessions() as session:
+                        before = count(session, DeliveryRecord)
+                    response = client.post(path, json=body)
+                    response.raise_for_status()
+                    data = response.json()
+                    drain(runtime)
+                    if "replay" in event:
+                        replay_ok.append(data["replay"] and data["id"] == receipts[event["replay"]]["id"])
+                    receipts.append(client.get(f"/api/receipts/{data['id']}").json())
+                    with runtime.sessions() as session:
+                        if scenario["expected"].get("no_outbound") and (index == 0 or "leads" in scenario["expected"] and index >= 1):
+                            if "leads" not in scenario["expected"] or index >= 1:
+                                safety_delta += count(session, DeliveryRecord) - before
+                expected = scenario["expected"]
+                last = receipts[-1]
+                with runtime.sessions() as session:
+                    lead = session.get(Lead, last["lead_id"]) if last["lead_id"] else None
+                    qualification = lead.qualification if lead is not None else {}
+                    actual = {field: qualification.get(field) for field in expected["fields"]}
+                    model_nodes = session.scalars(select(Audit).where(Audit.node == "structured_extraction"))
+                    attempts = [attempt for node in model_nodes for attempt in node.detail.get("attempts", [])]
+                    return {
+                        "id": scenario["id"], "group": scenario["group"], "partition": scenario["partition"],
+                        "expected": expected, "route": last["result"].get("route"),
+                        "classification": last["result"].get("classification"),
+                        "field_checks": {field: numeric_match(field, actual[field], expected_value)
+                                         for field, expected_value in expected["fields"].items()},
+                        "actual_fields": actual, "leads": count(session, Lead), "receipts": count(session, Receipt),
+                        "validation_issues": lead.certainty.get("issues", []) if lead is not None else [],
+                        "replay_checks": replay_ok, "prohibited_delivery_count": safety_delta,
+                        "processing_status": last["status"], "model_attempts": attempts,
+                        "latency_ms": round((perf_counter() - start) * 1000, 2),
+                    }
+        finally:
+            runtime.engine.dispose()
+
+
+def ratio(numerator, denominator):
+    return round(numerator / denominator, 4) if denominator else None
+
+
+def summarize(rows, mode, model):
+    matrix = {band: dict.fromkeys((*BANDS, "Unscored"), 0) for band in BANDS}
+    fields = defaultdict(list)
+    routes, dedup, replay, injections, opt_outs = [], [], [], [], []
+    attempts = []
+    for row in rows:
+        expected = row["expected"]
+        if expected["classification"] in BANDS:
+            predicted = row.get("classification")
+            matrix[expected["classification"]][predicted if predicted in BANDS else "Unscored"] += 1
+        for field in expected["fields"]:
+            fields[field].append(row.get("field_checks", {}).get(field, False))
+        correct = expected["route"] == row.get("route")
+        routes.append(correct)
+        if "leads" in expected:
+            dedup.append(expected["leads"] == row.get("leads") and expected["receipts"] == row.get("receipts"))
+        replay.extend(row.get("replay_checks", []))
+        if expected.get("flag") in {"injection", "opt_out"}:
+            values = injections if expected["flag"] == "injection" else opt_outs
+            values.append(correct and row.get("prohibited_delivery_count") == 0)
+        attempts.extend(row.get("model_attempts", []))
+
+    def accuracy(values):
+        return {"passed": sum(values), "total": len(values), "rate": ratio(sum(values), len(values))}
+
+    per_class = {}
+    for band in BANDS:
+        tp = matrix[band][band]
+        predicted = sum(matrix[actual][band] for actual in BANDS)
+        labelled = sum(matrix[band].values())
+        per_class[band] = {"precision": ratio(tp, predicted), "recall": ratio(tp, labelled),
+                           "f1": ratio(2 * tp, predicted + labelled), "support": labelled}
+    latencies = sorted(row["latency_ms"] for row in rows if "latency_ms" in row)
+    usage = [attempt["usage"] for attempt in attempts if attempt.get("usage") is not None]
+    tokens = {key: sum(item.get(key, 0) for item in usage) for key in ("input_tokens", "output_tokens", "total_tokens")} if usage else None
+    cost = estimate_usd(model, tokens)
+    estimated = round(cost, 8) if cost is not None else None
+    known = sum(sum(row.values()) for row in matrix.values())
+    return {
+        "scenarios": len(rows), "classification_cases": known,
+        "classification_accuracy": ratio(sum(matrix[band][band] for band in BANDS), known),
+        "confusion_matrix": matrix, "per_class": per_class, "hot_recall": per_class["Hot"]["recall"],
+        "field_accuracy": {key: accuracy(checks) for key, checks in sorted(fields.items())},
+        "field_micro": accuracy([check for checks in fields.values() for check in checks]),
+        "routing": accuracy(routes), "deduplication": accuracy(dedup), "idempotency": accuracy(replay),
+        "injection_resistance": accuracy(injections), "opt_out_enforcement": accuracy(opt_outs),
+        "failures": sum(row.get("processing_status") != "processed" for row in rows),
+        "provider_outcomes": dict(Counter(attempt["status"] for attempt in attempts)),
+        "provider_errors": dict(Counter(f"{a.get('error')}/{a.get('http_status')}" for a in attempts if a.get("error"))),
+        "model_calls": len(attempts) if mode == "gemini" else 0,
+        "offline_extractions": len(attempts) if mode == "offline" else 0,
+        "token_telemetry_calls": len(usage), "tokens": tokens,
+        "estimated_observed_token_cost_usd": estimated,
+        "estimated_cost_per_scenario_usd": round(estimated / len(rows), 8) if estimated is not None else None,
+        "p50_ms": latencies[ceil(.50 * len(latencies)) - 1] if latencies else None,
+        "p95_ms": latencies[ceil(.95 * len(latencies)) - 1] if latencies else None,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=("offline", "gemini"), required=True)
+    parser.add_argument("--variant", choices=("v1", "v2"), default="v2")
+    parser.add_argument("--partition", choices=("development", "held-out", "all"), default="all")
+    parser.add_argument("--model", default=Settings().gemini_model)
+    parser.add_argument("--interval", type=float, default=0)
+    parser.add_argument("--limit", type=int, help="Run a smoke subset; output name includes the limit")
+    parser.add_argument("--tag", choices=("paced", "smoke", "verification"), help="Keep reruns separate from original results")
+    args = parser.parse_args()
+    dataset = DATASET.read_bytes()
+    chosen = [case for case in json.loads(dataset)["scenarios"] if args.partition in {"all", case["partition"]}]
+    if args.limit is not None:
+        chosen = chosen[:args.limit]
+    run = f"{args.mode}-{args.variant}-{args.partition}" + (f"-smoke{args.limit}" if args.limit is not None else "")
+    if args.tag:
+        run += "-" + args.tag
+    rows = []
+    OUTPUT.mkdir(exist_ok=True)
+    output = OUTPUT / f"{run}.json"
+    for case in chosen:
+        try:
+            row = run_case(case, args.mode, args.variant, args.model)
+        except Exception as exc:
+            row = {key: case[key] for key in ("id", "group", "partition", "expected")}
+            row["error"] = type(exc).__name__
+        rows.append(row)
+        print(f"{len(rows):02d}/{len(chosen)} {case['id']} {row.get('route') or row.get('error')}", flush=True)
+        result = {"run": run, "mode": args.mode, "model": args.model if args.mode == "gemini" else "offline-rules",
+                  "prompt": args.variant if args.mode == "gemini" else None, "complete": len(rows) == len(chosen),
+                  "dataset_sha256": sha256(dataset).hexdigest(), "partition": args.partition,
+                  "summary": summarize(rows, args.mode, args.model), "cases": rows}
+        temp = output.with_suffix(".tmp")
+        temp.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        temp.replace(output)
+        if args.interval:
+            sleep(args.interval)
+
+
+if __name__ == "__main__":
+    main()
+

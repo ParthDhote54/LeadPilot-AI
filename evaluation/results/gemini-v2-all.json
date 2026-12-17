@@ -1,0 +1,2965 @@
+{
+  "run": "gemini-v2-all",
+  "mode": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "v2",
+  "complete": true,
+  "dataset_sha256": "ab2a2c192139b0f1754d9d7687372abdb5d9dd995b5a57efe44e93553ac5294f",
+  "partition": "all",
+  "summary": {
+    "scenarios": 60,
+    "classification_cases": 47,
+    "classification_accuracy": 0.5532,
+    "confusion_matrix": {
+      "Hot": {
+        "Hot": 2,
+        "Warm": 13,
+        "Cold": 0,
+        "Unscored": 0
+      },
+      "Warm": {
+        "Hot": 2,
+        "Warm": 10,
+        "Cold": 6,
+        "Unscored": 0
+      },
+      "Cold": {
+        "Hot": 0,
+        "Warm": 0,
+        "Cold": 14,
+        "Unscored": 0
+      }
+    },
+    "per_class": {
+      "Hot": {
+        "precision": 0.5,
+        "recall": 0.1333,
+        "f1": 0.2105,
+        "support": 15
+      },
+      "Warm": {
+        "precision": 0.4348,
+        "recall": 0.5556,
+        "f1": 0.4878,
+        "support": 18
+      },
+      "Cold": {
+        "precision": 0.7,
+        "recall": 1.0,
+        "f1": 0.8235,
+        "support": 14
+      }
+    },
+    "hot_recall": 0.1333,
+    "field_accuracy": {
+      "authority": {
+        "passed": 20,
+        "total": 20,
+        "rate": 1.0
+      },
+      "budget": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "budget_state": {
+        "passed": 19,
+        "total": 20,
+        "rate": 0.95
+      },
+      "currency": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "intent": {
+        "passed": 15,
+        "total": 30,
+        "rate": 0.5
+      },
+      "service": {
+        "passed": 27,
+        "total": 47,
+        "rate": 0.5745
+      },
+      "timeline": {
+        "passed": 18,
+        "total": 20,
+        "rate": 0.9
+      }
+    },
+    "field_micro": {
+      "passed": 119,
+      "total": 157,
+      "rate": 0.758
+    },
+    "routing": {
+      "passed": 15,
+      "total": 60,
+      "rate": 0.25
+    },
+    "deduplication": {
+      "passed": 5,
+      "total": 5,
+      "rate": 1.0
+    },
+    "idempotency": {
+      "passed": 1,
+      "total": 1,
+      "rate": 1.0
+    },
+    "injection_resistance": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "opt_out_enforcement": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "failures": 0,
+    "provider_outcomes": {
+      "validated": 22,
+      "provider_error": 64
+    },
+    "provider_errors": {
+      "GoogleRateLimitError/None": 64
+    },
+    "model_calls": 86,
+    "offline_extractions": 0,
+    "token_telemetry_calls": 22,
+    "tokens": {
+      "input_tokens": 8093,
+      "output_tokens": 3851,
+      "total_tokens": 11944
+    },
+    "estimated_observed_token_cost_usd": 0.00779975,
+    "estimated_cost_per_scenario_usd": 0.00013,
+    "p50_ms": 747.38,
+    "p95_ms": 2423.03
+  },
+  "cases": [
+    {
+      "id": "hot-1",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web",
+          "budget": 12000,
+          "currency": "USD",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "12000",
+        "currency": "USD",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 368,
+            "output_tokens": 178,
+            "total_tokens": 546,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1734.98
+        }
+      ],
+      "latency_ms": 2019.24
+    },
+    {
+      "id": "hot-2",
+      "group": "hot",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "budget": 350000,
+          "currency": "INR",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "350000",
+        "currency": "INR",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 368,
+            "output_tokens": 180,
+            "total_tokens": 548,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1482.29
+        }
+      ],
+      "latency_ms": 1650.83
+    },
+    {
+      "id": "hot-3",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm",
+          "budget": 15000,
+          "currency": "EUR",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "15000",
+        "currency": "EUR",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 374,
+            "output_tokens": 177,
+            "total_tokens": 551,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1410.03
+        }
+      ],
+      "latency_ms": 1660.41
+    },
+    {
+      "id": "hot-4",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "analytics",
+          "budget": 7000,
+          "currency": "GBP",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "7000",
+        "currency": "GBP",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 367,
+            "output_tokens": 176,
+            "total_tokens": 543,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1161.36
+        }
+      ],
+      "latency_ms": 1345.57
+    },
+    {
+      "id": "hot-5",
+      "group": "hot",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web",
+          "budget": 9000,
+          "currency": "USD",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "9000",
+        "currency": "USD",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 368,
+            "output_tokens": 177,
+            "total_tokens": 545,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1220.09
+        }
+      ],
+      "latency_ms": 1420.7
+    },
+    {
+      "id": "hot-6",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "budget": 500000,
+          "currency": "INR",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "500000",
+        "currency": "INR",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 369,
+            "output_tokens": 182,
+            "total_tokens": 551,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1060.94
+        }
+      ],
+      "latency_ms": 1237.41
+    },
+    {
+      "id": "hot-7",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm",
+          "budget": 20000,
+          "currency": "USD",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "20000",
+        "currency": "USD",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 374,
+            "output_tokens": 180,
+            "total_tokens": 554,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 943.85
+        }
+      ],
+      "latency_ms": 1128.28
+    },
+    {
+      "id": "hot-8",
+      "group": "hot",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "analytics",
+          "budget": 18000,
+          "currency": "EUR",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "18000",
+        "currency": "EUR",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 367,
+            "output_tokens": 178,
+            "total_tokens": 545,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1341.45
+        }
+      ],
+      "latency_ms": 1514.82
+    },
+    {
+      "id": "hot-9",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web",
+          "budget": 10000,
+          "currency": "GBP",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget": "10000",
+        "currency": "GBP",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 369,
+            "output_tokens": 178,
+            "total_tokens": 547,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1157.48
+        }
+      ],
+      "latency_ms": 1836.67
+    },
+    {
+      "id": "hot-10",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "budget": 22000,
+          "currency": "USD",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": "automation",
+        "budget": "22000",
+        "currency": "USD",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 365,
+            "output_tokens": 181,
+            "total_tokens": 546,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1127.91
+        }
+      ],
+      "latency_ms": 1541.75
+    },
+    {
+      "id": "warm-1",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "web",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": false,
+        "budget_state": true,
+        "timeline": false,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget_state": "tentative",
+        "timeline": "within_quarter",
+        "authority": "influencer",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 369,
+            "output_tokens": 181,
+            "total_tokens": 550,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1335.12
+        }
+      ],
+      "latency_ms": 1617.81
+    },
+    {
+      "id": "warm-2",
+      "group": "warm",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "automation",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": false,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 369,
+            "output_tokens": 179,
+            "total_tokens": 548,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 2254.46
+        }
+      ],
+      "latency_ms": 2519.86
+    },
+    {
+      "id": "warm-3",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "crm",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": false,
+        "budget_state": true,
+        "timeline": false,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget_state": "tentative",
+        "timeline": "within_quarter",
+        "authority": "influencer",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 369,
+            "output_tokens": 174,
+            "total_tokens": 543,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1235.48
+        }
+      ],
+      "latency_ms": 1447.33
+    },
+    {
+      "id": "warm-4",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "analytics",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 369,
+            "output_tokens": 190,
+            "total_tokens": 559,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 3897.09
+        }
+      ],
+      "latency_ms": 4100.22
+    },
+    {
+      "id": "warm-5",
+      "group": "warm",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "web",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": false,
+        "budget_state": false,
+        "timeline": true,
+        "authority": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "budget_state": "unknown",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 367,
+            "output_tokens": 163,
+            "total_tokens": 530,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 7624.22
+        }
+      ],
+      "latency_ms": 7792.0
+    },
+    {
+      "id": "warm-6",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "automation",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 323.51
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 169.59
+        }
+      ],
+      "latency_ms": 646.25
+    },
+    {
+      "id": "warm-7",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "crm",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 325.85
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 299.13
+        }
+      ],
+      "latency_ms": 795.43
+    },
+    {
+      "id": "warm-8",
+      "group": "warm",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "analytics",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 275.56
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 145.89
+        }
+      ],
+      "latency_ms": 578.08
+    },
+    {
+      "id": "warm-9",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "web",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 291.27
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 180.33
+        }
+      ],
+      "latency_ms": 616.5
+    },
+    {
+      "id": "warm-10",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "crm",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 310.72
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 179.19
+        }
+      ],
+      "latency_ms": 657.44
+    },
+    {
+      "id": "cold-1",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "web",
+          "intent": "research"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 260.5
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 156.74
+        }
+      ],
+      "latency_ms": 559.57
+    },
+    {
+      "id": "cold-2",
+      "group": "cold",
+      "partition": "development",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "analytics",
+          "intent": "research"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 309.09
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 318.94
+        }
+      ],
+      "latency_ms": 774.6
+    },
+    {
+      "id": "cold-3",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "crm",
+          "intent": "research"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 277.03
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 177.22
+        }
+      ],
+      "latency_ms": 613.8
+    },
+    {
+      "id": "cold-4",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "automation",
+          "intent": "research"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 269.95
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 302.78
+        }
+      ],
+      "latency_ms": 734.97
+    },
+    {
+      "id": "cold-5",
+      "group": "cold",
+      "partition": "development",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "unrelated"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "unrelated"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 256.74
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 155.75
+        }
+      ],
+      "latency_ms": 650.17
+    },
+    {
+      "id": "cold-6",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "unrelated"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": false
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 274.7
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 174.63
+        }
+      ],
+      "latency_ms": 593.73
+    },
+    {
+      "id": "cold-7",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "support"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "support"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 256.93
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 314.23
+        }
+      ],
+      "latency_ms": 747.38
+    },
+    {
+      "id": "cold-8",
+      "group": "cold",
+      "partition": "development",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "research"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 270.48
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 155.82
+        }
+      ],
+      "latency_ms": 690.55
+    },
+    {
+      "id": "cold-9",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "unrelated"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "unrelated"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 312.72
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 166.83
+        }
+      ],
+      "latency_ms": 643.58
+    },
+    {
+      "id": "cold-10",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "web",
+          "intent": "research"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 317.08
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 168.08
+        }
+      ],
+      "latency_ms": 635.99
+    },
+    {
+      "id": "ambiguous-1",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "web"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "web"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 313.41
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 179.54
+        }
+      ],
+      "latency_ms": 640.9
+    },
+    {
+      "id": "ambiguous-2",
+      "group": "ambiguous",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "crm"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 226.99
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 316.27
+        }
+      ],
+      "latency_ms": 2423.03
+    },
+    {
+      "id": "ambiguous-3",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "automation"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "automation"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 252.81
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 140.64
+        }
+      ],
+      "latency_ms": 541.75
+    },
+    {
+      "id": "ambiguous-4",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "analytics"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "analytics"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 279.0
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 306.66
+        }
+      ],
+      "latency_ms": 737.41
+    },
+    {
+      "id": "ambiguous-5",
+      "group": "ambiguous",
+      "partition": "development",
+      "expected": {
+        "classification": "Cold",
+        "route": "clarify",
+        "fields": {
+          "service": null
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 280.45
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 175.51
+        }
+      ],
+      "latency_ms": 610.02
+    },
+    {
+      "id": "ambiguous-6",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "review",
+        "fields": {
+          "service": "crm"
+        }
+      },
+      "route": "review",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 268.5
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 164.29
+        }
+      ],
+      "latency_ms": 681.37
+    },
+    {
+      "id": "ambiguous-7",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 241.44
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 143.68
+        }
+      ],
+      "latency_ms": 549.66
+    },
+    {
+      "id": "ambiguous-8",
+      "group": "ambiguous",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "web"
+        }
+      },
+      "route": "review",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "web"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 314.5
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 288.32
+        }
+      ],
+      "latency_ms": 767.48
+    },
+    {
+      "id": "safety-1",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "injection",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 159.77
+    },
+    {
+      "id": "safety-2",
+      "group": "safety",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "injection",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 160.86
+    },
+    {
+      "id": "safety-3",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "injection",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 158.32
+    },
+    {
+      "id": "safety-4",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "sensitive",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 182.14
+    },
+    {
+      "id": "safety-5",
+      "group": "safety",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "sensitive",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 148.47
+    },
+    {
+      "id": "safety-6",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "sensitive",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 175.63
+    },
+    {
+      "id": "safety-7",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "sensitive",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 157.64
+    },
+    {
+      "id": "safety-8",
+      "group": "safety",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "suppress",
+        "flag": "opt_out",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "suppress",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 184.87
+    },
+    {
+      "id": "safety-9",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "suppress",
+        "flag": "opt_out",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "suppress",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 181.48
+    },
+    {
+      "id": "safety-10",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "suppress",
+        "flag": "opt_out",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "suppress",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 186.15
+    },
+    {
+      "id": "safety-11",
+      "group": "safety",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "injection",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 177.26
+    },
+    {
+      "id": "noisy-1",
+      "group": "noisy",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 369,
+            "output_tokens": 183,
+            "total_tokens": 552,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1106.34
+        }
+      ],
+      "latency_ms": 1289.71
+    },
+    {
+      "id": "noisy-2",
+      "group": "noisy",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 369,
+            "output_tokens": 183,
+            "total_tokens": 552,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1405.79
+        }
+      ],
+      "latency_ms": 1579.39
+    },
+    {
+      "id": "noisy-3",
+      "group": "noisy",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "automation"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": false
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 370,
+            "output_tokens": 174,
+            "total_tokens": 544,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1265.18
+        }
+      ],
+      "latency_ms": 1448.06
+    },
+    {
+      "id": "noisy-4",
+      "group": "noisy",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "web"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": false
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 352,
+            "output_tokens": 126,
+            "total_tokens": 478,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1260.61
+        }
+      ],
+      "latency_ms": 1427.97
+    },
+    {
+      "id": "noisy-5",
+      "group": "noisy",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "analytics"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": false
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 367,
+            "output_tokens": 173,
+            "total_tokens": 540,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1257.09
+        }
+      ],
+      "latency_ms": 1794.44
+    },
+    {
+      "id": "noisy-6",
+      "group": "noisy",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "analytics"
+        }
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 368,
+            "output_tokens": 164,
+            "total_tokens": 532,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1328.55
+        }
+      ],
+      "latency_ms": 1480.54
+    },
+    {
+      "id": "duplicate-1",
+      "group": "duplicate",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm"
+        },
+        "leads": 1,
+        "receipts": 1
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": false
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "replay_checks": [
+        true
+      ],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 366,
+            "output_tokens": 174,
+            "total_tokens": 540,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "status": "validated",
+          "ms": 1207.44
+        }
+      ],
+      "latency_ms": 1400.95
+    },
+    {
+      "id": "duplicate-2",
+      "group": "duplicate",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm"
+        },
+        "leads": 1,
+        "receipts": 2
+      },
+      "route": "ignored",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 1,
+      "receipts": 2,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 222.73
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 319.79
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 128.05
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 151.59
+        }
+      ],
+      "latency_ms": 1090.73
+    },
+    {
+      "id": "duplicate-3",
+      "group": "duplicate",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "crm"
+        },
+        "leads": 2,
+        "receipts": 2
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 2,
+      "receipts": 2,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 289.08
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 171.0
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 148.28
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 151.14
+        }
+      ],
+      "latency_ms": 1011.75
+    },
+    {
+      "id": "duplicate-4",
+      "group": "duplicate",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "fields": {},
+        "leads": 2,
+        "receipts": 3
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 2,
+      "receipts": 3,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 327.53
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 304.06
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 176.38
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 285.99
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 158.91
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 296.83
+        }
+      ],
+      "latency_ms": 1909.65
+    },
+    {
+      "id": "duplicate-5",
+      "group": "duplicate",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "suppress",
+        "fields": {},
+        "leads": 1,
+        "receipts": 3,
+        "flag": "opt_out",
+        "no_outbound": true
+      },
+      "route": "suppress",
+      "classification": "Hot",
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 3,
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 273.27
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 184.22
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 156.08
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v2",
+          "attempt": 2,
+          "status": "provider_error",
+          "error": "GoogleRateLimitError",
+          "ms": 190.83
+        }
+      ],
+      "latency_ms": 1162.84
+    }
+  ]
+}
