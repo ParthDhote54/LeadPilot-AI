@@ -10,9 +10,20 @@ LeadPilot brings website and Instagram-style inquiries into one CRM. It extracts
 
 ![Seeded LeadPilot pipeline dashboard](docs/screenshots/pipeline.jpg)
 
-[Workflow timeline screenshot](docs/screenshots/workflow.jpg) · [Evaluation report](docs/evaluation-report.md) · [Requirements traceability](docs/requirements-traceability.md)
+[Workflow timeline screenshot](docs/screenshots/workflow.jpg) · [Routing decision screenshot](docs/screenshots/routing-audit.jpg) · [Live evaluation screenshot](docs/screenshots/fresh-evaluation.jpg) · [Final evaluation](docs/final-evaluation-report.md) · [Submission audit](docs/submission-audit.md)
 
-## Measured results
+## Fresh paired live evaluation
+
+Both extraction contracts ran on the same 29 label-first synthetic scenarios, with 25 cases eligible for commercial classification.
+
+| Contract | Classification accuracy | Hot recall | End-to-end routing | Structurally valid model calls |
+| --- | ---: | ---: | ---: | ---: |
+| V1 original prompt | 68.0% | 72.7% | 48.3% | 26/30 |
+| V3 evidence-first | 92.0% | 90.9% | 86.2% | 27/33 |
+
+V3 recovered six provider errors and routed all six no-outbound checks without prohibited delivery. It reached the 90% classification target. Routing remained below 90%. The [case-by-case audit](docs/final-evaluation-report.md) records every mismatch and distinguishes deliberate review from qualification failures.
+
+## Historical results
 
 | Run | Scenarios | Classification accuracy | Hot recall | Routing accuracy |
 | --- | ---: | ---: | ---: | ---: |
@@ -20,11 +31,13 @@ LeadPilot brings website and Instagram-style inquiries into one CRM. It extracts
 | Gemini v2, paced held-out | 40 | 43.8% | 10.0% | 32.5% |
 | Deterministic application fixture | 60 | 95.7% | 100% | 98.3% |
 
-Gemini’s evidence validation frequently withheld automatic actions. The offline fixture exercises the same workflow on the synthetic examples and does not measure Gemini quality. Both full live runs hit provider quota limits, so the report preserves them alongside the paced reruns.
+Gemini often returned valid fields without quote evidence, causing the validator to withhold automatic actions. The offline fixture measures deterministic workflow behaviour. The historical corpus is now diagnostic and its [original report](docs/evaluation-report.md) remains available. See the [paired live evaluation](docs/final-evaluation-report.md) for V1 versus V3 on the newly frozen holdout.
 
 ## Start locally
 
 ### Docker Compose and PostgreSQL
+
+The Compose configuration passes static validation. Actual container startup remains unverified because the local Docker engine returned errors and the system drive had about 0.2 GB available. The native setup below was verified.
 
 ```sh
 docker compose up --build
@@ -38,7 +51,7 @@ Use offline mode for a repeatable synthetic workspace. Configure it before start
 docker compose run --rm backend python -m scripts.seed_demo
 ```
 
-Use `LEADPILOT_MODEL_MODE=offline` for predictable synthetic demonstrations or set `GEMINI_API_KEY` through your local environment or untracked `.env` to use Gemini. `auto` uses Gemini when a key is present and the explicitly labelled offline extractor otherwise. `gemini` requires credentials. The default model, `gemini-3.1-flash-lite`, ran against the live corpus. Quiet hours default to 20:00–08:00 Asia/Kolkata. Equal start and end values disable quiet hours for deterministic local demos. Enable fault injection only in development. See [example settings](.env.example).
+Use `LEADPILOT_MODEL_MODE=offline` for predictable synthetic demonstrations or set `GEMINI_API_KEY` through your local environment or untracked `.env` to use Gemini. `auto` uses Gemini when a key is present and the explicitly labelled offline extractor otherwise. `gemini` requires credentials. The default extraction contract is V3 with Gemini 3.1 Flash-Lite. Quiet hours default to 20:00–08:00 Asia/Kolkata. Equal start and end values disable quiet hours for deterministic local demos. Enable fault injection only in development. See [example settings](.env.example).
 
 ### Local Python and Node
 
@@ -75,16 +88,15 @@ See [webhook payloads](docs/webhooks.md), [demo script](docs/demo-script.md) and
 
 ```sh
 python -m pytest -q backend/tests
-python -m evaluation.scripts.run --mode offline --partition all
-python -m evaluation.scripts.run --mode gemini --variant v1 --partition held-out --interval 9 --tag paced
-python -m evaluation.scripts.run --mode gemini --variant v2 --partition held-out --interval 9 --tag paced
-python -m evaluation.scripts.report
+python -m evaluation.scripts.run --mode offline --partition all --tag development-audit
+python -m evaluation.scripts.paired --interval 4.5 --tag reproduction
+python -m evaluation.scripts.final_report
 python -m scripts.verify_artifacts
 cd frontend
 npm run build
 ```
 
-Set `LEADPILOT_TEST_POSTGRES` to an isolated PostgreSQL database and rerun the test command to create and remove a temporary schema per test. The test user needs schema creation privileges in that database. The evaluation report records confusion matrices, safety outcomes, token telemetry and measured latency. The first live comparison was rate-limited and the observed numbers include application fallback. Review the [evaluation findings](docs/evaluation-report.md) before interpreting prompt quality.
+Set `LEADPILOT_TEST_POSTGRES` to an isolated PostgreSQL database and rerun the test command to create and remove a temporary schema per test. The test user needs schema creation privileges in that database. Use a new tag for each reproduction to preserve existing artifacts. The live artifacts include separate provider errors, token telemetry, classification coverage, policy reasons and end-to-end routing outcomes. [Evaluation methodology and results](docs/final-evaluation-report.md)
 
 ## Repository layout
 
@@ -104,3 +116,5 @@ Set `LEADPILOT_TEST_POSTGRES` to an isolated PostgreSQL database and rerun the t
 Booking and outbound delivery use synthetic providers. Identity ownership is attested by the authenticated adapter. Opt-out blocks new automated sends after commit, subject to any submission already in flight externally. The audit records application events but has no independent tamper-resistant storage. Demo authorization uses two shared keys and one workspace. In production, add per-user authorization, verified channel signatures, upstream contact verification, explicit data retention and reconciliation for real downstream providers.
 
 Read [architecture](docs/architecture.md), [scoring](docs/scoring-rubric.md), [product scope](docs/mini-prd.md), [security review](docs/security-review.md), [reflection](docs/reflection.md) and [AI assistance disclosure](docs/ai-assistance-disclosure.md).
+
+The [submission audit](docs/submission-audit.md) records the engineering evidence and the unresolved official-assignment crosswalk.

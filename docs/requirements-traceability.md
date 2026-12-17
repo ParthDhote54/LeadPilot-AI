@@ -1,6 +1,6 @@
 # Requirements traceability
 
-The supplied master prompt is the requirements source available in this workspace. Its attachment repeats that prompt. No separate original employer handout was present. Reconcile this map with the handout if it becomes available.
+This matrix traces the supplied master prompt. The [final audit](submission-audit.md) separately records the follow-up brief, verification and partial coverage. Employer deliverables, rubric weights, bonus terms and submission rules require the original assignment text.
 
 | Brief section | Implementation and evidence | Limitations |
 | --- | --- | --- |
@@ -33,5 +33,5 @@ The supplied master prompt is the requirements source available in this workspac
 | Reliability lab | Development-only faults and clock, repeated and concurrent sends from the simulator, injection sample, persisted queue | The clock and faults are process-local. Run one development instance. |
 | Feedback loop | Assign and accept cases, audit field and classification corrections, view original and reviewed classes, export versioned feedback | Advisory overrides never change the original score or authorize outreach. |
 | Business intelligence | Live classifications and bookings, first delivery, review acceptance, replay reuse, SLA, observed model cost | Synthetic data. Hot share is a workspace measure. Hot recall requires a labelling reference and appears in evaluation. |
-| Advanced evaluation | 60 scenarios, multilingual examples, two prompt variants, separate held-out labels and interactive evaluation viewer | v2 already includes examples. A separate third prompt variant was deferred. Booking and concurrency regression are in the application test suite. |
+| Advanced evaluation | [Historical and fresh cohorts](final-evaluation-report.md), multilingual examples, three versioned prompts, paired frozen holdout and interactive evaluation viewer | The original holdout was inspected. The 29 new labels were committed before execution and lack an independent second human annotation. Booking and concurrency are covered by regression tests. |
 | Product experience and submission | [Screenshots](screenshots), [live setup](../README.md#start-locally), [documentation](../README.md#boundaries) | Local only until candidate publication approval. |

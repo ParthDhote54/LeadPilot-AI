@@ -1,0 +1,288 @@
+{
+  "source": "Gemini 3.1 Flash-Lite development-only probes using the pre-audit grounding adapter",
+  "partition": "development",
+  "cases": [
+    {
+      "scenario": "hot-2",
+      "prompt": "v1",
+      "status": [
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "automation",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "authority",
+        "budget",
+        "budget_state",
+        "currency",
+        "need",
+        "service",
+        "timeline"
+      ],
+      "validation_issues": [
+        "ungrounded_intent"
+      ]
+    },
+    {
+      "scenario": "hot-2",
+      "prompt": "v2",
+      "status": [
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "automation",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "authority",
+        "budget",
+        "budget_state",
+        "currency",
+        "need",
+        "timeline"
+      ],
+      "validation_issues": [
+        "ungrounded_service",
+        "ungrounded_intent"
+      ]
+    },
+    {
+      "scenario": "hot-5",
+      "prompt": "v1",
+      "status": [
+        {
+          "status": "provider_error",
+          "http_status": 504
+        },
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "web",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "authority",
+        "budget",
+        "budget_state",
+        "currency",
+        "intent",
+        "need",
+        "service",
+        "timeline"
+      ],
+      "validation_issues": []
+    },
+    {
+      "scenario": "hot-5",
+      "prompt": "v2",
+      "status": [
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "web",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "authority",
+        "budget",
+        "budget_state",
+        "currency",
+        "need",
+        "timeline"
+      ],
+      "validation_issues": [
+        "ungrounded_service",
+        "ungrounded_intent"
+      ]
+    },
+    {
+      "scenario": "warm-2",
+      "prompt": "v1",
+      "status": [
+        {
+          "status": "provider_error",
+          "http_status": 504
+        },
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "automation",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "authority",
+        "budget",
+        "budget_state",
+        "currency",
+        "intent",
+        "need",
+        "service",
+        "timeline"
+      ],
+      "validation_issues": []
+    },
+    {
+      "scenario": "warm-2",
+      "prompt": "v2",
+      "status": [
+        {
+          "status": "provider_error",
+          "http_status": 503
+        },
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "automation",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "authority",
+        "budget",
+        "budget_state",
+        "currency",
+        "need",
+        "timeline"
+      ],
+      "validation_issues": [
+        "ungrounded_service",
+        "ungrounded_intent"
+      ]
+    },
+    {
+      "scenario": "cold-8",
+      "prompt": "v1",
+      "status": [
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": null,
+      "claimed_intent": "research",
+      "quote_fields": [
+        "authority",
+        "budget_state",
+        "intent",
+        "timeline"
+      ],
+      "validation_issues": []
+    },
+    {
+      "scenario": "cold-8",
+      "prompt": "v2",
+      "status": [
+        {
+          "status": "provider_error",
+          "http_status": 504
+        },
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": null,
+      "claimed_intent": "research",
+      "quote_fields": [
+        "authority",
+        "budget_state",
+        "intent",
+        "timeline"
+      ],
+      "validation_issues": []
+    },
+    {
+      "scenario": "ambiguous-2",
+      "prompt": "v1",
+      "status": [
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "crm",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "need",
+        "service"
+      ],
+      "validation_issues": [
+        "ungrounded_intent"
+      ]
+    },
+    {
+      "scenario": "ambiguous-2",
+      "prompt": "v2",
+      "status": [
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "crm",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "need"
+      ],
+      "validation_issues": [
+        "ungrounded_service",
+        "ungrounded_intent"
+      ]
+    },
+    {
+      "scenario": "noisy-2",
+      "prompt": "v1",
+      "status": [
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "crm",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "authority",
+        "budget",
+        "budget_state",
+        "currency",
+        "need",
+        "service",
+        "timeline"
+      ],
+      "validation_issues": [
+        "ungrounded_intent"
+      ]
+    },
+    {
+      "scenario": "noisy-2",
+      "prompt": "v2",
+      "status": [
+        {
+          "status": "validated",
+          "http_status": null
+        }
+      ],
+      "claimed_service": "crm",
+      "claimed_intent": "buy",
+      "quote_fields": [
+        "authority",
+        "budget",
+        "budget_state",
+        "currency",
+        "need",
+        "timeline"
+      ],
+      "validation_issues": [
+        "ungrounded_service",
+        "ungrounded_intent"
+      ]
+    }
+  ]
+}

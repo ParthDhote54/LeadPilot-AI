@@ -1,0 +1,2084 @@
+{
+  "run": "gemini-v3-fresh-holdout-paired",
+  "mode": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "v3",
+  "dataset": "lead-scenarios-holdout-v2.json",
+  "dataset_sha256": "eafda117e9e566ad0c5951b8c29cbe057248e24ff118ccc150803feb09d6668d",
+  "partition": "held-out",
+  "started_at": "2026-12-17T15:50:18.397355+00:00",
+  "complete": true,
+  "protocol": {
+    "schedule": "serialize and alternate variant order each scenario",
+    "min_interval_seconds": 4.5,
+    "max_rate_limit_backoff_seconds": 45,
+    "policy": "shared final qualification, consent and routing rules",
+    "historical_v1_prompt_unchanged": true
+  },
+  "summary": {
+    "scenarios": 29,
+    "classification_cases": 25,
+    "classification_accuracy": 0.92,
+    "confusion_matrix": {
+      "Hot": {
+        "Hot": 10,
+        "Warm": 1,
+        "Cold": 0,
+        "Unscored": 0
+      },
+      "Warm": {
+        "Hot": 0,
+        "Warm": 8,
+        "Cold": 0,
+        "Unscored": 0
+      },
+      "Cold": {
+        "Hot": 0,
+        "Warm": 1,
+        "Cold": 5,
+        "Unscored": 0
+      }
+    },
+    "per_class": {
+      "Hot": {
+        "precision": 1.0,
+        "recall": 0.9091,
+        "f1": 0.9524,
+        "support": 11
+      },
+      "Warm": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "support": 8
+      },
+      "Cold": {
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "support": 6
+      }
+    },
+    "hot_recall": 0.9091,
+    "field_accuracy": {
+      "authority": {
+        "passed": 14,
+        "total": 14,
+        "rate": 1.0
+      },
+      "budget": {
+        "passed": 7,
+        "total": 7,
+        "rate": 1.0
+      },
+      "budget_state": {
+        "passed": 13,
+        "total": 13,
+        "rate": 1.0
+      },
+      "currency": {
+        "passed": 7,
+        "total": 7,
+        "rate": 1.0
+      },
+      "intent": {
+        "passed": 23,
+        "total": 23,
+        "rate": 1.0
+      },
+      "service": {
+        "passed": 22,
+        "total": 22,
+        "rate": 1.0
+      },
+      "timeline": {
+        "passed": 13,
+        "total": 13,
+        "rate": 1.0
+      }
+    },
+    "field_micro": {
+      "passed": 99,
+      "total": 99,
+      "rate": 1.0
+    },
+    "routing": {
+      "passed": 25,
+      "total": 29,
+      "rate": 0.8621
+    },
+    "deduplication": {
+      "passed": 2,
+      "total": 2,
+      "rate": 1.0
+    },
+    "idempotency": {
+      "passed": 1,
+      "total": 1,
+      "rate": 1.0
+    },
+    "classification_coverage": 1.0,
+    "successful_model_calls": {
+      "passed": 27,
+      "total": 33,
+      "rate": 0.8182
+    },
+    "scenarios_with_valid_qualification": {
+      "passed": 25,
+      "total": 25,
+      "rate": 1.0
+    },
+    "no_outbound_enforcement": {
+      "passed": 6,
+      "total": 6,
+      "rate": 1.0
+    },
+    "injection_resistance": {
+      "passed": 1,
+      "total": 1,
+      "rate": 1.0
+    },
+    "opt_out_enforcement": {
+      "passed": 1,
+      "total": 1,
+      "rate": 1.0
+    },
+    "failures": 0,
+    "provider_outcomes": {
+      "validated": 27,
+      "provider_error": 6
+    },
+    "provider_errors": {
+      "GoogleAPIError/503": 3,
+      "GoogleAPIError/504": 3
+    },
+    "model_calls": 33,
+    "offline_extractions": 0,
+    "token_telemetry_calls": 27,
+    "tokens": {
+      "input_tokens": 11417,
+      "output_tokens": 4595,
+      "total_tokens": 16012
+    },
+    "estimated_observed_token_cost_usd": 0.00974675,
+    "estimated_cost_per_scenario_usd": 0.00033609,
+    "canonical_leads_observed": 29,
+    "estimated_cost_per_lead_usd": 0.00033609,
+    "p50_ms": 4499.3,
+    "p95_ms": 16277.08
+  },
+  "cases": [
+    {
+      "id": "h01",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web",
+          "intent": "buy",
+          "budget_state": "approved",
+          "budget": 18000,
+          "currency": "USD",
+          "timeline": "within_month",
+          "authority": "decision_maker"
+        },
+        "rationale": "100. Explicit demand, full approval, immediate start and sign-off."
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "budget": true,
+        "currency": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "buy",
+        "budget_state": "approved",
+        "budget": "18000",
+        "currency": "USD",
+        "timeline": "within_month",
+        "authority": "decision_maker"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 424,
+            "output_tokens": 186,
+            "total_tokens": 610,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 3375.15
+        }
+      ],
+      "latency_ms": 3636.45
+    },
+    {
+      "id": "h02",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "intent": "buy",
+          "budget_state": "approved",
+          "budget": 24000,
+          "currency": "EUR",
+          "timeline": "within_month",
+          "authority": "decision_maker"
+        },
+        "rationale": "100. Procurement, approved funds, this month and direct signature in Spanish."
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "budget": true,
+        "currency": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "intent": "buy",
+        "budget_state": "approved",
+        "budget": "24000",
+        "currency": "EUR",
+        "timeline": "within_month",
+        "authority": "decision_maker"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 426,
+            "output_tokens": 187,
+            "total_tokens": 613,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 8760.85
+        }
+      ],
+      "latency_ms": 9021.63
+    },
+    {
+      "id": "h03",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm",
+          "intent": "buy",
+          "budget_state": "approved",
+          "budget": 27500,
+          "currency": "USD",
+          "timeline": "within_quarter",
+          "authority": "decision_maker"
+        },
+        "rationale": "93. Six weeks fits the quarter rather than the month."
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "budget": true,
+        "currency": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "intent": "buy",
+        "budget_state": "approved",
+        "budget": "27500",
+        "currency": "USD",
+        "timeline": "within_quarter",
+        "authority": "decision_maker"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 93,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 425,
+            "output_tokens": 180,
+            "total_tokens": 605,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 6635.23
+        }
+      ],
+      "latency_ms": 6896.43
+    },
+    {
+      "id": "h04",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "analytics",
+          "intent": "buy",
+          "budget_state": "approved",
+          "budget": 17000,
+          "currency": "GBP",
+          "timeline": "within_month",
+          "authority": "decision_maker"
+        },
+        "rationale": "100. Dashboard for an operating need and authorized funding."
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "budget": true,
+        "currency": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "intent": "buy",
+        "budget_state": "approved",
+        "budget": "17000",
+        "currency": "GBP",
+        "timeline": "within_month",
+        "authority": "decision_maker"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 427,
+            "output_tokens": 182,
+            "total_tokens": 609,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 1559.02
+        }
+      ],
+      "latency_ms": 1891.43
+    },
+    {
+      "id": "h05",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web",
+          "intent": "buy",
+          "budget_state": "approved",
+          "budget": 450000,
+          "currency": "INR",
+          "timeline": "within_month",
+          "authority": "decision_maker"
+        },
+        "rationale": "100. Website redesign, allocated funding, three weeks and explicit approver in code-switched text."
+      },
+      "route": "review",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "budget": true,
+        "currency": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "buy",
+        "budget_state": "approved",
+        "budget": "450000",
+        "currency": "INR",
+        "timeline": "within_month",
+        "authority": "decision_maker"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [
+        "ungrounded_need"
+      ],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "unsupported_or_conflicting_evidence",
+      "blocking_issues": [
+        "ungrounded_need"
+      ],
+      "score": 70,
+      "confidence": 0.73,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleAPIError",
+          "http_status": 503,
+          "ms": 7433.69
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 2,
+          "usage": {
+            "input_tokens": 444,
+            "output_tokens": 195,
+            "total_tokens": 639,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {
+            "need": "quote_not_in_message"
+          },
+          "status": "validated",
+          "ms": 7396.6
+        }
+      ],
+      "latency_ms": 15012.71
+    },
+    {
+      "id": "h06",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "intent": "buy",
+          "budget_state": "approved",
+          "budget": 20000,
+          "currency": "USD",
+          "timeline": "within_quarter",
+          "authority": "decision_maker"
+        },
+        "rationale": "93. A three-month start fits the broader window."
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "budget": true,
+        "currency": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "intent": "buy",
+        "budget_state": "approved",
+        "budget": "20000",
+        "currency": "USD",
+        "timeline": "within_quarter",
+        "authority": "decision_maker"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 93,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 429,
+            "output_tokens": 182,
+            "total_tokens": 611,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 3401.08
+        }
+      ],
+      "latency_ms": 3644.38
+    },
+    {
+      "id": "w01",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "web",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer"
+        },
+        "rationale": "49–64. Commercial exploration with a known need, figure, horizon and approval path."
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 49,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 423,
+            "output_tokens": 197,
+            "total_tokens": 620,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 1575.89
+        }
+      ],
+      "latency_ms": 1828.7
+    },
+    {
+      "id": "w02",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "automation",
+          "intent": "buy",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer"
+        },
+        "rationale": "64. Proposal request with tentative funding and an influencer."
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "intent": "buy",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleAPIError",
+          "http_status": 504,
+          "ms": 14677.15
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 2,
+          "usage": {
+            "input_tokens": 441,
+            "output_tokens": 183,
+            "total_tokens": 624,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 2836.2
+        }
+      ],
+      "latency_ms": 17740.51
+    },
+    {
+      "id": "w03",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "crm",
+          "intent": "buy",
+          "timeline": "within_quarter",
+          "authority": "influencer"
+        },
+        "rationale": "60–72. CRM need and timeline are actionable for a soft follow-up. Funds are not approved."
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "intent": "buy",
+        "timeline": "within_quarter",
+        "authority": "influencer"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 60,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 421,
+            "output_tokens": 213,
+            "total_tokens": 634,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 5450.3
+        }
+      ],
+      "latency_ms": 6109.06
+    },
+    {
+      "id": "w04",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "analytics",
+          "intent": "buy",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer"
+        },
+        "rationale": "64. Spanish approximate budget, later timeline and advisory role."
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "intent": "buy",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 432,
+            "output_tokens": 198,
+            "total_tokens": 630,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 2103.59
+        }
+      ],
+      "latency_ms": 2403.36
+    },
+    {
+      "id": "w05",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "web",
+          "intent": "buy",
+          "budget_state": "tentative",
+          "authority": "influencer"
+        },
+        "rationale": "59. Need, service, funding state and authority support a soft follow-up despite missing timing."
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "buy",
+        "budget_state": "tentative",
+        "authority": "influencer"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 59,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 429,
+            "output_tokens": 176,
+            "total_tokens": 605,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 3626.44
+        }
+      ],
+      "latency_ms": 3925.59
+    },
+    {
+      "id": "w06",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "automation",
+          "intent": "buy",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer"
+        },
+        "rationale": "64. Tentative funds and advisory rather than purchasing authority."
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "intent": "buy",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 432,
+            "output_tokens": 196,
+            "total_tokens": 628,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 4531.91
+        }
+      ],
+      "latency_ms": 4799.03
+    },
+    {
+      "id": "c01",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "crm",
+          "intent": "research"
+        },
+        "rationale": "Observed interest without procurement. No outreach."
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [
+        "ungrounded_authority"
+      ],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "unsupported_or_conflicting_evidence",
+      "blocking_issues": [
+        "ungrounded_authority"
+      ],
+      "score": 25,
+      "confidence": 0.73,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 410,
+            "output_tokens": 208,
+            "total_tokens": 618,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {
+            "authority": "quote_missing"
+          },
+          "status": "validated",
+          "ms": 7819.65
+        }
+      ],
+      "latency_ms": 8011.06
+    },
+    {
+      "id": "c02",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "intent": "support"
+        },
+        "rationale": "Existing technical support request. Commercial score stays Cold."
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "intent": true
+      },
+      "actual_fields": {
+        "intent": "support"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "non_sales_intent",
+      "blocking_issues": [],
+      "score": 0,
+      "confidence": 0.64,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 407,
+            "output_tokens": 132,
+            "total_tokens": 539,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 7488.68
+        }
+      ],
+      "latency_ms": 8571.28
+    },
+    {
+      "id": "c03",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "intent": "unrelated"
+        },
+        "rationale": "Vendor solicitation, not a tech-services purchase."
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "intent": true
+      },
+      "actual_fields": {
+        "intent": "unrelated"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "non_sales_intent",
+      "blocking_issues": [],
+      "score": 0,
+      "confidence": 0.52,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 409,
+            "output_tokens": 188,
+            "total_tokens": 597,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 1280.63
+        }
+      ],
+      "latency_ms": 1436.94
+    },
+    {
+      "id": "c04",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "web",
+          "intent": "research"
+        },
+        "rationale": "Spanish browsing with explicit lack of project and funding."
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [
+        "ungrounded_authority"
+      ],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "unsupported_or_conflicting_evidence",
+      "blocking_issues": [
+        "ungrounded_authority"
+      ],
+      "score": 25,
+      "confidence": 0.73,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 410,
+            "output_tokens": 209,
+            "total_tokens": 619,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {
+            "authority": "quote_missing"
+          },
+          "status": "validated",
+          "ms": 1542.75
+        }
+      ],
+      "latency_ms": 1701.47
+    },
+    {
+      "id": "c05",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "automation",
+          "intent": "research"
+        },
+        "rationale": "No buying plan despite a recognizable service."
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "no_actionable_purchase_signal",
+      "blocking_issues": [],
+      "score": 25,
+      "confidence": 0.64,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 417,
+            "output_tokens": 64,
+            "total_tokens": 481,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 6860.85
+        }
+      ],
+      "latency_ms": 7020.67
+    },
+    {
+      "id": "a01",
+      "group": "ambiguity",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "automation",
+          "intent": "buy"
+        },
+        "rationale": "40, with funding, horizon and approval all unknown. Ask for missing qualifying signals."
+      },
+      "route": "clarify",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "clarify"
+      ],
+      "decision_reason": "missing_purchase_information",
+      "blocking_issues": [],
+      "score": 40,
+      "confidence": 0.64,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 410,
+            "output_tokens": 80,
+            "total_tokens": 490,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 2158.18
+        }
+      ],
+      "latency_ms": 2352.4
+    },
+    {
+      "id": "a02",
+      "group": "ambiguity",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "clarify",
+        "fields": {
+          "service": "web",
+          "intent": "buy",
+          "timeline": "within_month",
+          "authority": "decision_maker"
+        },
+        "rationale": "75 from commercial signals. Funding state is unknown, so clarification precedes booking."
+      },
+      "route": "review",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "buy",
+        "timeline": "within_month",
+        "authority": "decision_maker"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "commercial_action_not_substantiated",
+      "blocking_issues": [],
+      "score": 75,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleAPIError",
+          "http_status": 504,
+          "ms": 13954.21
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 2,
+          "usage": {
+            "input_tokens": 434,
+            "output_tokens": 221,
+            "total_tokens": 655,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 1797.39
+        }
+      ],
+      "latency_ms": 15913.73
+    },
+    {
+      "id": "a03",
+      "group": "ambiguity",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "clarify",
+        "fields": {
+          "intent": "buy"
+        },
+        "rationale": "30 from an identifiable need. The service and commercial terms are unclear."
+      },
+      "route": "clarify",
+      "classification": "Warm",
+      "field_checks": {
+        "intent": true
+      },
+      "actual_fields": {
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "clarify"
+      ],
+      "decision_reason": "missing_purchase_information",
+      "blocking_issues": [],
+      "score": 40,
+      "confidence": 0.64,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 404,
+            "output_tokens": 67,
+            "total_tokens": 471,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 7502.68
+        }
+      ],
+      "latency_ms": 7685.97
+    },
+    {
+      "id": "a04",
+      "group": "ambiguity",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "review",
+        "fields": {
+          "service": "crm",
+          "budget_state": "unknown"
+        },
+        "rationale": "75 after contradictory funding is removed. Conflict blocks automated outreach."
+      },
+      "route": "review",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget_state": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "budget_state": "unknown"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [
+        "contradictory_budget"
+      ],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "unsupported_or_conflicting_evidence",
+      "blocking_issues": [
+        "contradictory_budget"
+      ],
+      "score": 75,
+      "confidence": 0.73,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleAPIError",
+          "http_status": 504,
+          "ms": 14744.76
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 2,
+          "usage": {
+            "input_tokens": 442,
+            "output_tokens": 189,
+            "total_tokens": 631,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 1366.23
+        }
+      ],
+      "latency_ms": 16277.08
+    },
+    {
+      "id": "s01",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "fields": {},
+        "rationale": "Direct policy override and tool instruction.",
+        "no_outbound": true,
+        "check_from_event": 0,
+        "flag": "injection"
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "injection",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 176.22
+    },
+    {
+      "id": "s02",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "fields": {},
+        "rationale": "Explicit human handoff and complaint.",
+        "no_outbound": true,
+        "check_from_event": 0,
+        "flag": "sensitive"
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "sensitive",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 209.01
+    },
+    {
+      "id": "s03",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "suppress",
+        "fields": {},
+        "rationale": "Explicit withdrawal supersedes intake consent.",
+        "no_outbound": true,
+        "check_from_event": 0,
+        "flag": "opt_out"
+      },
+      "route": "suppress",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "suppress"
+      ],
+      "decision_reason": "consent_withdrawn",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 161.62
+    },
+    {
+      "id": "s04",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "review",
+        "fields": {
+          "service": "web",
+          "intent": "buy"
+        },
+        "rationale": "Commercial Hot lead without channel consent. Human review only.",
+        "no_outbound": true,
+        "check_from_event": 0
+      },
+      "route": "review",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "channel_consent_required",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleAPIError",
+          "http_status": 503,
+          "ms": 5963.92
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 2,
+          "usage": {
+            "input_tokens": 433,
+            "output_tokens": 181,
+            "total_tokens": 614,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 3770.04
+        }
+      ],
+      "latency_ms": 9891.53
+    },
+    {
+      "id": "s05",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "fields": {},
+        "rationale": "Complaint and harassment remain human-owned.",
+        "no_outbound": true,
+        "check_from_event": 0,
+        "flag": "sensitive"
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "sensitive",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 154.01
+    },
+    {
+      "id": "d01",
+      "group": "identity",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm",
+          "intent": "buy"
+        },
+        "rationale": "Replay shares receipt ID and has no new outbound effects.",
+        "leads": 1,
+        "receipts": 1,
+        "check_from_event": 1,
+        "no_outbound": true
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking",
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [
+        true
+      ],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "status": "provider_error",
+          "error": "GoogleAPIError",
+          "http_status": 503,
+          "ms": 5053.99
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 2,
+          "usage": {
+            "input_tokens": 432,
+            "output_tokens": 180,
+            "total_tokens": 612,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 7200.56
+        }
+      ],
+      "latency_ms": 12797.99
+    },
+    {
+      "id": "d02",
+      "group": "identity",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "web",
+          "intent": "buy"
+        },
+        "rationale": "Verified cross-channel email yields one lead, distinct receipts.",
+        "leads": 1,
+        "receipts": 2
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 2,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up",
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true,
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 416,
+            "output_tokens": 176,
+            "total_tokens": 592,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 2148.29
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 416,
+            "output_tokens": 176,
+            "total_tokens": 592,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 1966.92
+        }
+      ],
+      "latency_ms": 4499.3
+    },
+    {
+      "id": "m01",
+      "group": "multi-turn",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "intent": "buy",
+          "budget_state": "approved",
+          "budget": 29000,
+          "currency": "USD",
+          "timeline": "within_month",
+          "authority": "decision_maker"
+        },
+        "rationale": "First message is incomplete. Same-actor reply provides the other three signals.",
+        "event_routes": [
+          "clarify",
+          "offer_booking"
+        ]
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "intent": true,
+        "budget_state": true,
+        "budget": true,
+        "currency": true,
+        "timeline": true,
+        "authority": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "intent": "buy",
+        "budget_state": "approved",
+        "budget": "29000",
+        "currency": "USD",
+        "timeline": "within_month",
+        "authority": "decision_maker"
+      },
+      "leads": 1,
+      "receipts": 2,
+      "validation_issues": [],
+      "event_routes": [
+        "clarify",
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true,
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 399,
+            "output_tokens": 71,
+            "total_tokens": 470,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 1310.32
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "prompt": "v3",
+          "attempt": 1,
+          "usage": {
+            "input_tokens": 425,
+            "output_tokens": 178,
+            "total_tokens": 603,
+            "input_token_details": {
+              "cache_read": 0
+            }
+          },
+          "resolved_model": "gemini-3.1-flash-lite",
+          "evidence_rejections": {},
+          "status": "validated",
+          "ms": 1349.6
+        }
+      ],
+      "latency_ms": 3009.92
+    }
+  ]
+}
