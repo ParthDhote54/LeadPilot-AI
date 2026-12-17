@@ -1,0 +1,11 @@
+.git
+.env
+.venv
+.uv-cache
+.uv-python
+.npm-cache
+runtime
+**/node_modules
+**/dist
+**/__pycache__
+**/*.db

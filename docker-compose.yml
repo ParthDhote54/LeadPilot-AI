@@ -1,0 +1,56 @@
+x-backend: &backend
+  build: .
+  environment:
+    LEADPILOT_DATABASE_URL: postgresql://leadpilot:leadpilot_local@postgres:5432/leadpilot
+    LEADPILOT_ENVIRONMENT: ${LEADPILOT_ENVIRONMENT:-development}
+    LEADPILOT_MODEL_MODE: ${LEADPILOT_MODEL_MODE:-auto}
+    LEADPILOT_GEMINI_MODEL: ${LEADPILOT_GEMINI_MODEL:-gemini-3.1-flash-lite}
+    LEADPILOT_PROMPT_VERSION: ${LEADPILOT_PROMPT_VERSION:-v2}
+    LEADPILOT_INGRESS_KEY: ${LEADPILOT_INGRESS_KEY:-}
+    LEADPILOT_OPERATOR_KEY: ${LEADPILOT_OPERATOR_KEY:-}
+    LEADPILOT_FAULT_INJECTION: ${LEADPILOT_FAULT_INJECTION:-false}
+    LEADPILOT_QUIET_START: ${LEADPILOT_QUIET_START:-20}
+    LEADPILOT_QUIET_END: ${LEADPILOT_QUIET_END:-8}
+    LEADPILOT_TRACE_ENABLED: ${LEADPILOT_TRACE_ENABLED:-false}
+    LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: leadpilot
+      POSTGRES_PASSWORD: leadpilot_local
+      POSTGRES_DB: leadpilot
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "leadpilot", "-d", "leadpilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  migrate:
+    <<: *backend
+    command: ["alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  backend:
+    <<: *backend
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:8080:80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  dbdata:
