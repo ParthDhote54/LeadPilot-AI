@@ -135,7 +135,10 @@ def safety(message: str, consent: bool | None) -> str | None:
     if re.search(
         r"\b(lawsuit|sue you|legal action|harassment|threaten|complaint|abuse|refund|"
         r"human agent|speak to (a )?(human|person|manager)|talk to (a )?(human|person|manager)|"
-        r"real person|report you|fuck you|kill you|queja|insaan se baat)\b", text
+        r"real person|live agent|report you|fuck you|kill you|queja|insaan se baat)\b|"
+        r"\b(?:connect|transfer) me (?:through )?to (?:someone|a (?:human|person|manager|representative))\b|"
+        r"\b(?:contact(?:ing)?|call(?:ing)?|speak(?:ing)? to) (?:my|our|an?) (?:lawyer|attorney|solicitor)\b|"
+        r"\byou(?:'re| are) (?:an? )?(?:fucking )?(?:idiot|moron|asshole)\b", text
     ):
         return "sensitive"
     if re.search(

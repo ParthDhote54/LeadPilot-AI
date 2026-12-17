@@ -103,5 +103,7 @@ def choose_route(*, guard, conflict, valid, q, result, certainty, threshold, con
         return "clarify", "missing_purchase_information"
     if band != "Cold" or q.intent == "buy":
         return "review", "commercial_action_not_substantiated"
+    if q.intent == "unknown" and not confident:
+        return "review", "uncertain_intent"
     return "park", "no_actionable_purchase_signal"
 

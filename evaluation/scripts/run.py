@@ -200,6 +200,51 @@ def summarize(rows, mode, model):
     }
 
 
+def write_readable_report(result, path):
+    summary = result["summary"]
+
+    def percent(value):
+        return "Unavailable" if value is None else f"{value:.1%}"
+
+    mode = "Deterministic fixture" if result["mode"] == "offline" else "Live model"
+    groups = Counter(case["group"] for case in result["cases"])
+    lines = [
+        f"# Evaluation run · {result['run']}", "",
+        f"{mode} · {result['model']} · {summary['scenarios']} synthetic scenarios.",
+        "Labels are AI-assisted and have no second human annotator.", "",
+        "Categories are " + ", ".join(f"{key} ({count})" for key, count in sorted(groups.items())) + ".", "",
+        f"- Classification accuracy was {percent(summary['classification_accuracy'])} over {summary['classification_cases']} labelled cases.",
+        f"- Hot recall was {percent(summary['hot_recall'])}. Hot opportunities with uncertain evidence can reach human review before any booking.",
+        f"- Field accuracy (micro) was {percent(summary['field_micro']['rate'])}.",
+        f"- Routing passed {summary['routing']['passed']}/{summary['routing']['total']}, "
+        f"deduplication passed {summary['deduplication']['passed']}/{summary['deduplication']['total']} and "
+        f"replay passed {summary['idempotency']['passed']}/{summary['idempotency']['total']}.",
+        f"- P50 / P95 elapsed time was {summary['p50_ms']} / {summary['p95_ms']} ms.",
+        f"- Estimated observed USD per lead · {summary['estimated_cost_per_lead_usd'] if summary['estimated_cost_per_lead_usd'] is not None else 'Unavailable'}.",
+        "", "## Confusion matrix and per-class metrics", "",
+        "| Expected → observed | Hot | Warm | Cold | Unscored | Precision | Recall |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for band, counts in summary["confusion_matrix"].items():
+        metrics = summary["per_class"][band]
+        lines.append(f"| {band} | {counts['Hot']} | {counts['Warm']} | {counts['Cold']} | {counts['Unscored']} | "
+                     f"{percent(metrics['precision'])} | {percent(metrics['recall'])} |")
+    lines += ["", "## Scenario mismatches", "", "| Scenario | Expected → observed class | Expected → observed route | Observed cause |",
+              "| --- | --- | --- | --- |"]
+    for row in result["cases"]:
+        expected = row["expected"]
+        if ((expected["classification"] and expected["classification"] != row.get("classification"))
+                or expected["route"] != row.get("route")
+                or not all(row.get("field_checks", {}).values())):
+            issues = ", ".join(row.get("blocking_issues", []))
+            cause = row.get("decision_reason") or row.get("error") or "See JSON"
+            lines.append(f"| {row['id']} | {expected['classification'] or '—'} → {row.get('classification') or '—'} | "
+                         f"{expected['route']} → {row.get('route') or '—'} | {cause}{' · ' + issues if issues else ''} |")
+    lines += ["", f"[Structured results]({path.with_suffix('.json').name}). "
+              "[Archived live comparisons and detailed failure analysis](../../docs/final-evaluation-report.md).", ""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("offline", "gemini"), required=True)
@@ -220,8 +265,9 @@ def main():
     rows = []
     OUTPUT.mkdir(exist_ok=True)
     output = OUTPUT / f"{run}.json"
-    if output.exists():
-        parser.error(f"{output.name} exists. Historical results cannot be overwritten.")
+    report = output.with_suffix(".md")
+    if output.exists() or report.exists():
+        parser.error(f"Run {run} already exists. Historical results cannot be overwritten.")
     for case in chosen:
         try:
             row = run_case(case, args.mode, args.variant, args.model)
@@ -239,6 +285,8 @@ def main():
         temp.replace(output)
         if args.interval:
             sleep(args.interval)
+    if rows:
+        write_readable_report(result, report)
 
 
 if __name__ == "__main__":
