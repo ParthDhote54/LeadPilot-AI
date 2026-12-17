@@ -6,7 +6,7 @@ The candidate’s Final Submission Gate reproduces the original Prewise requirem
 
 | # | Official deliverable | Status | Artifact and boundary |
 | ---: | --- | --- | --- |
-| 1 | Code: public GitHub repository with README (setup, architecture, assumptions, how to run). | Prepared locally. Public publication pending authorization. | [README](../README.md), local Git history, [startup evidence](verification.md). |
+| 1 | Code: public GitHub repository with README (setup, architecture, assumptions, how to run). | Ready | [Public GitHub repository](https://github.com/ParthDhote54/LeadPilot-AI), [README](../README.md), [startup evidence](verification.md). |
 | 2 | Workflow diagram: sources, agents, CRM, scoring, routing, handover and failure paths. | Ready | [Workflow and failure-path diagrams](architecture.md). |
 | 3 | Prompt pack: all prompts and schemas, versioned, with design notes. | Ready | [Prompt pack](prompt-pack.md) links extraction V1–V3, input/output contracts, evidence validation and approved message templates. |
 | 4 | Scoring rubric: a one-page definition of Hot, Warm and Cold with signals and weights. | Ready | [Scoring rubric](scoring-rubric.md). |
@@ -25,7 +25,7 @@ The candidate’s Final Submission Gate reproduces the original Prewise requirem
 | CRM, routing and reliability | 15 | [CRM and outbox diagrams](architecture.md), [reliability code and tests](requirements-traceability.md#reliability-requirements), [gate verification](verification.md). | External messaging and live calendar providers remain unconfigured. |
 | Guardrails and compliance | 10 | [Security review](security-review.md), [guardrail crosswalk](requirements-traceability.md#guardrails), [no-outbound checks](final-evaluation-report.md). | Synthetic-data demonstration with bounded lexical safeguards, shared operator credentials and regex masking. Production data governance is future work. |
 | Product thinking | 10 | [Mini PRD](mini-prd.md), [scoring rubric](scoring-rubric.md), [operator and candidate walkthrough](interview-walkthrough.md). | Success metrics require a prospective pilot before claiming actual business lift. |
-| Code, documentation and demo | 10 | [README](../README.md), [verification](verification.md), [screenshots](screenshots), [demo case sequence](demo-script.md). | The public repository and video links are pending. Docker Compose startup is unverified. |
+| Code, documentation and demo | 10 | [Public repository](https://github.com/ParthDhote54/LeadPilot-AI), [verification](verification.md), [screenshots](screenshots), [demo case sequence](demo-script.md). | The video recording and link are pending. Docker Compose startup is unverified. |
 | **Total** | **100** | Employer assessment only. | |
 
 ## Bonus opportunities
@@ -46,7 +46,7 @@ The original bonus is up to 10 points in total. No points are claimed here.
 | --- | --- |
 | Where the brief is open, state your assumptions in the README and defend them. | Ready. [Scope and assumptions](../README.md#assumptions-and-boundaries) explains simulated providers, authority separation, identity, opt-out and evaluation limits. |
 | AI coding assistants are allowed. Disclose how you used them and be ready to explain every design decision. | [Disclosure](ai-assistance-disclosure.md) and [candidate walkthrough](interview-walkthrough.md) are ready. Candidate review and explanation remain personal submission steps. |
-| Submit by the deadline with links to the repository, video and documents. | Pending candidate publication authorization, video recording and final form authorization. Use the deadline from the invitation. [Checklist](submission-checklist.md). |
-| Use meaningful commit messages. | Verified in local Git history. Separate commits capture implementation, evaluation, and the submission audit. |
+| Submit by the deadline with links to the repository, video and documents. | Pending video recording and final form authorization. Use the deadline from the invitation. [Checklist](submission-checklist.md). |
+| Use meaningful commit messages. | Separate public commits capture implementation, evaluation and the submission audit. [History provenance](security-review.md#publication-review). |
 
 The submission gate leaves historical benchmark artifacts intact. The [verification record](verification.md) contains the clean native startup and demo evidence and the Docker boundary.
