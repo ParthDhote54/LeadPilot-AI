@@ -8,9 +8,9 @@ LeadPilot brings website and Instagram-style inquiries into one CRM. It extracts
 
 **Gemini extracts. The application authorizes.** LangChain validates structured extraction. LangGraph coordinates explicit nodes. Code owns identity matching, scoring, consent, outreach limits, routing and booking. A transactional outbox makes retries visible. An operator can claim a review, add corrections and inspect the original record.
 
-![Seeded LeadPilot pipeline dashboard](docs/screenshots/pipeline.jpg)
+![Native LeadPilot dashboard showing the completed Hot, Warm, Cold and adversarial demo cases](docs/screenshots/submission-gate.jpg)
 
-[Workflow timeline screenshot](docs/screenshots/workflow.jpg) · [Routing decision screenshot](docs/screenshots/routing-audit.jpg) · [Live evaluation screenshot](docs/screenshots/fresh-evaluation.jpg) · [Final evaluation](docs/final-evaluation-report.md) · [Submission audit](docs/submission-audit.md)
+[Seeded pipeline screenshot](docs/screenshots/pipeline.jpg) · [Workflow timeline screenshot](docs/screenshots/workflow.jpg) · [Routing decision screenshot](docs/screenshots/routing-audit.jpg) · [Live evaluation screenshot](docs/screenshots/fresh-evaluation.jpg) · [Final evaluation](docs/final-evaluation-report.md) · [Official requirements crosswalk](docs/requirements-traceability.md)
 
 ## Fresh paired live evaluation
 
@@ -25,6 +25,8 @@ V3 recovered six provider errors and routed all six no-outbound checks without p
 
 ## Historical results
 
+The [60-scenario historical corpus](evaluation/datasets/lead-scenarios-v1.json) meets all seven category minimums. Full-corpus live V1 and V2 attempts and separate deterministic fixture results are archived. The 40-case rows below are the paced historical live subset. The fresh paired run above contains 29 scenarios.
+
 | Run | Scenarios | Classification accuracy | Hot recall | Routing accuracy |
 | --- | ---: | ---: | ---: | ---: |
 | Gemini v1, paced held-out | 40 | 78.1% | 100% | 50.0% |
@@ -32,6 +34,8 @@ V3 recovered six provider errors and routed all six no-outbound checks without p
 | Deterministic application fixture | 60 | 95.7% | 100% | 98.3% |
 
 Gemini often returned valid fields without quote evidence, causing the validator to withhold automatic actions. The offline fixture measures deterministic workflow behaviour. The historical corpus is now diagnostic and its [original report](docs/evaluation-report.md) remains available. See the [paired live evaluation](docs/final-evaluation-report.md) for V1 versus V3 on the newly frozen holdout.
+
+The submission gate reran all 60 scenarios with the deterministic fixture. Classification was 95.7%, Hot recall was 100% and routing passed 57/60. The archived live metrics above are unchanged. [Submission-gate fixture report](evaluation/results/offline-v3-all-verification.md)
 
 ## Start locally
 
@@ -55,16 +59,20 @@ Use `LEADPILOT_MODEL_MODE=offline` for predictable synthetic demonstrations or s
 
 ### Local Python and Node
 
-Verified environment uses Python 3.14 and Node.js 24. Use `python -m venv .venv` and activate the environment for your shell. Run these commands from the repository root.
+The verified native setup uses Python 3.14 and Node.js 24. Run the following from the repository root in PowerShell. The demo explicitly selects the synthetic extractor and disables quiet hours so it works at any local time.
 
-```sh
-python -m pip install -r requirements.txt
-python -m alembic -c backend/alembic.ini upgrade head
-python -m scripts.seed_demo
-python -m uvicorn backend.app.api.main:app --port 8000 --no-access-log
+```powershell
+python -m venv .venv
+$env:LEADPILOT_MODEL_MODE = 'offline'
+$env:LEADPILOT_QUIET_START = '0'
+$env:LEADPILOT_QUIET_END = '0'
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head
+.\.venv\Scripts\python.exe -m scripts.seed_demo
+.\.venv\Scripts\python.exe -m uvicorn backend.app.api.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-In a second terminal:
+On macOS or Linux, use `.venv/bin/python` and `export` the same three variables. In a separate terminal, from the repository root, start the frontend.
 
 ```sh
 cd frontend
@@ -73,6 +81,8 @@ npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173). The default database is the local `leadpilot.db`. For PostgreSQL or a Supabase PostgreSQL connection, set `LEADPILOT_DATABASE_URL` before running Alembic. Local examples use shared API keys when configured. Production settings require distinct secrets and PostgreSQL, disable the simulators and documentation routes, and reject fault injection. The provided Compose file is for local development.
+
+If the default ports are occupied, pass another API port to Uvicorn. Set `LEADPILOT_PROXY_TARGET` to its loopback URL in the frontend terminal and pass `-- --port <port>` to `npm run dev`.
 
 ## Try the lifecycle
 
@@ -88,15 +98,14 @@ See [webhook payloads](docs/webhooks.md), [demo script](docs/demo-script.md) and
 
 ```sh
 python -m pytest -q backend/tests
-python -m evaluation.scripts.run --mode offline --partition all --tag development-audit
+python -m evaluation.scripts.run --mode offline --variant v3 --partition all --tag development-audit
 python -m evaluation.scripts.paired --interval 4.5 --tag reproduction
-python -m evaluation.scripts.final_report
 python -m scripts.verify_artifacts
 cd frontend
 npm run build
 ```
 
-Set `LEADPILOT_TEST_POSTGRES` to an isolated PostgreSQL database and rerun the test command to create and remove a temporary schema per test. The test user needs schema creation privileges in that database. Use a new tag for each reproduction to preserve existing artifacts. The live artifacts include separate provider errors, token telemetry, classification coverage, policy reasons and end-to-end routing outcomes. [Evaluation methodology and results](docs/final-evaluation-report.md)
+Use your activated environment's Python or the direct venv path shown above. Set `LEADPILOT_TEST_POSTGRES` to an isolated PostgreSQL database and rerun the test command to create and remove a test schema per case. The test user needs schema creation privileges. The 60-scenario runner writes JSON and Markdown side by side. The paired runner saves live attempt-level JSON. It requires Gemini credentials. Pick a new tag for each available reproduction run to preserve existing artifacts. [Evaluation methodology and results](docs/final-evaluation-report.md)
 
 ## Repository layout
 
@@ -111,10 +120,14 @@ Set `LEADPILOT_TEST_POSTGRES` to an isolated PostgreSQL database and rerun the t
 | `evaluation` | Frozen corpus, runner, JSON results and report generation |
 | `docs`, `scripts` | Architecture, product material, screenshots and reproducible demo |
 
-## Boundaries
+## Assumptions and boundaries
 
-Booking and outbound delivery use synthetic providers. Identity ownership is attested by the authenticated adapter. Opt-out blocks new automated sends after commit, subject to any submission already in flight externally. The audit records application events but has no independent tamper-resistant storage. Demo authorization uses two shared keys and one workspace. In production, add per-user authorization, verified channel signatures, upstream contact verification, explicit data retention and reconciliation for real downstream providers.
+- The application verifies the Google Meet booking conversation with a persisted simulated reservation. A live calendar or messaging integration would require provider authorization, reconciliation and delivery guarantees.
+- Channel adapters attest email or phone ownership. Names alone never merge leads. Normalizing only trusted identifiers prevents an unrelated prospect from inheriting another lead’s account or opt-out history.
+- The model proposes evidence-backed fields. Code owns scores, approved templates and delivery authority. Clarification preserves uncertainty. A well-supported Cold lead can park without a nurture message.
+- Opt-out blocks new automated sends after commit. Provider submissions already in flight require downstream reconciliation. The local audit records application events, and production requires independent immutable storage and retention controls.
+- The synthetic workspace uses two shared keys when configured. Real deployment needs per-user authorization, verified channel signatures, upstream contact verification and private handling of contact data. Synthetic cases and cost estimates are used for evidence and rehearsal.
 
 Read [architecture](docs/architecture.md), [scoring](docs/scoring-rubric.md), [product scope](docs/mini-prd.md), [security review](docs/security-review.md), [reflection](docs/reflection.md) and [AI assistance disclosure](docs/ai-assistance-disclosure.md).
 
-The [submission audit](docs/submission-audit.md) records the engineering evidence and the unresolved official-assignment crosswalk.
+The [official submission audit](docs/submission-audit.md) cross-references the deliverables, scoring criteria and rules. The [final checklist](docs/submission-checklist.md) tracks recording, publication authorization and submission.

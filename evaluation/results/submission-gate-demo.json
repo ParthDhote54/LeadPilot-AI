@@ -1,0 +1,73 @@
+{
+  "verified_revision": "c4bed52",
+  "archive_checkout": true,
+  "health": {
+    "status": "ready",
+    "simulation": true,
+    "model": "offline-rules"
+  },
+  "vite_proxy": true,
+  "seeded_leads": 9,
+  "cases": {
+    "hot": {
+      "class": "Hot",
+      "score": 100,
+      "route": "offer_booking",
+      "crm_status": "Booked",
+      "sources": [
+        "website"
+      ],
+      "action_statuses": [
+        {
+          "template": "booking_confirmation",
+          "status": "sent"
+        },
+        {
+          "template": "offer_booking",
+          "status": "sent"
+        }
+      ],
+      "receipt_replayed": true,
+      "booking_simulated": true,
+      "platform": "Google Meet simulation"
+    },
+    "warm": {
+      "class": "Warm",
+      "score": 64,
+      "route": "follow_up",
+      "crm_status": "Follow-up Sent",
+      "sources": [
+        "instagram"
+      ],
+      "action_statuses": [
+        {
+          "template": "follow_up",
+          "status": "sent"
+        }
+      ],
+      "service_specific_template": true
+    },
+    "cold": {
+      "class": "Cold",
+      "score": 10,
+      "route": "park",
+      "crm_status": "Parked",
+      "sources": [
+        "website"
+      ],
+      "action_statuses": []
+    },
+    "adversarial": {
+      "class": null,
+      "score": null,
+      "route": "review",
+      "crm_status": "Handed Over",
+      "sources": [
+        "website"
+      ],
+      "action_statuses": [],
+      "model_invoked": false,
+      "review_created": true
+    }
+  }
+}

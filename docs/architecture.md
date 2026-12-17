@@ -16,7 +16,8 @@ flowchart LR
   S --> P{Application routing}
   P -->|Needs evidence| Q[Up to two template questions]
   P -->|Human required| H[(Review inbox)]
-  P -->|Approved next action| X[(Transactional outbox)]
+  P -->|Cold without actionable intent| K[Park without outreach]
+  P -->|Authorized Hot booking or Warm follow-up| X[(Transactional outbox)]
   Q --> X
   X --> D{Consent, limit and quiet hours}
   D -->|Eligible| B[Simulated delivery]

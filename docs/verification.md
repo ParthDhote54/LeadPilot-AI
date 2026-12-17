@@ -1,5 +1,21 @@
 # Verification record
 
+## Final Prewise submission gate
+
+The native verification used a clean archive of commit `c4bed52`, with a new Python venv, a separate SQLite database and a separate frontend install. The README startup sequence passed with Python 3.14.2 and Node.js 24.13.0. Only the loopback ports were changed to 8012 for Uvicorn and 5182 for Vite to preserve the existing workspace.
+
+| Gate | Observed evidence |
+| --- | --- |
+| Native backend | Fresh `python -m venv`, pinned `pip install`, and `pip check` succeeded. Alembic upgraded an empty database and reported no schema drift. Seeding created nine synthetic leads. Uvicorn startup and health through the Vite proxy succeeded in offline simulation mode. |
+| Native frontend | Fresh `npm ci`, TypeScript/Vite production build, and Vite dev-server launch passed. The browser displayed all four completed demonstration paths. [Actual captured dashboard](screenshots/submission-gate.jpg). |
+| Four demo scenarios | Hot 100 reached Booked with a simulated Google Meet reference and receipt replay. Warm 64 reached Follow-up Sent with one CRM-specific template. Cold 10 parked with no outbound action. The adversarial case reached Handed Over with no model call or outbound action. [Sanitized HTTP outcomes](../evaluation/results/submission-gate-demo.json). |
+| Final regressions | **36/36 SQLite and 36/36 PostgreSQL 18.7** tests passed. New checks cover an explicit request for a person, lawyer escalation, directed abuse and unknown low-confidence intent with masked audit input. [Final reliability artifact](../evaluation/results/reliability-submission-gate.json). |
+| Full deterministic evaluation | All 60 original labelled scenarios completed through the native snapshot. Classification 95.7%, Hot recall 100%, routing 57/60, deduplication 5/5, replay idempotency 1/1 and no prohibited delivery in all 12 labelled no-outbound checks. Zero Gemini calls. [Readable run report](../evaluation/results/offline-v3-all-verification.md) · [Structured output](../evaluation/results/offline-v3-all-verification.json). |
+| Docker | `docker compose config --quiet` passed. The Docker Desktop Linux engine returned HTTP 500 from its version endpoint and the system drive had about 0.39 GiB available. Container startup remains unverified. No unrelated data was deleted. |
+| Public artifact hygiene | The tracked source, committed history and compiled dashboard passed the credential pattern scan. The browser screenshot and native evidence contain only synthetic records and no tokens. Runtime databases, local configuration and logs are ignored. [Privacy audit](security-review.md). |
+
+The 60-case runner reported three route disagreements without changing labels. A sufficiently grounded Warm lead received follow-up in `ambiguous-4` where the label expected clarification. The strengthened low-confidence guard sent `ambiguous-7` and `noisy-4` to human review where the labels expected parking. The archive created before the line-ending rule used Windows CRLF. Its raw file fingerprint is retained in the run JSON, and the parsed labels match the repository corpus exactly. [Historical live and fixture results](evaluation-report.md) and the [fresh 29-case live comparison](final-evaluation-report.md) remain separate, unchanged experiments.
+
 ## Final quality audit
 
 The final implementation passed 32 tests on SQLite and 32 on PostgreSQL 18.7. The suite covers grounded evidence, routing reasons, unsupported optional metadata, a Hot score with missing funding, transient retry exhaustion and operator recovery in addition to the original workflows. The SQLite migration and Alembic drift check passed without a schema change. TypeScript and Vite production builds passed.
@@ -24,4 +40,4 @@ Verification took place on December 17, 2026 using Python 3.14.2, Node.js 24.13.
 
 ## Submission checks
 
-The employer handout was not separately supplied. Review the [traceability map](requirements-traceability.md) against it before submission. Record the walkthrough using the [demo script](demo-script.md), review the AI assistance disclosure, and publish or submit only after candidate authorization.
+The official requirements supplied in the Final Submission Gate are mapped in the [traceability matrix](requirements-traceability.md) and [submission audit](submission-audit.md). Record the walkthrough using the [demo script](demo-script.md), review the AI assistance disclosure, and publish or submit only after candidate authorization. [Final checklist](submission-checklist.md)

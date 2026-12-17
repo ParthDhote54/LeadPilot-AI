@@ -1,0 +1,3144 @@
+{
+  "run": "offline-v3-all-verification",
+  "mode": "offline",
+  "model": "offline-rules",
+  "prompt": null,
+  "complete": true,
+  "dataset_sha256": "2ece56202cc08fd00a49ac83dd569f4eee38ae2d9af69f76adf673ca26519734",
+  "partition": "all",
+  "summary": {
+    "scenarios": 60,
+    "classification_cases": 47,
+    "classification_accuracy": 0.9574,
+    "confusion_matrix": {
+      "Hot": {
+        "Hot": 15,
+        "Warm": 0,
+        "Cold": 0,
+        "Unscored": 0
+      },
+      "Warm": {
+        "Hot": 2,
+        "Warm": 16,
+        "Cold": 0,
+        "Unscored": 0
+      },
+      "Cold": {
+        "Hot": 0,
+        "Warm": 0,
+        "Cold": 14,
+        "Unscored": 0
+      }
+    },
+    "per_class": {
+      "Hot": {
+        "precision": 0.8824,
+        "recall": 1.0,
+        "f1": 0.9375,
+        "support": 15
+      },
+      "Warm": {
+        "precision": 1.0,
+        "recall": 0.8889,
+        "f1": 0.9412,
+        "support": 18
+      },
+      "Cold": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 14
+      }
+    },
+    "hot_recall": 1.0,
+    "field_accuracy": {
+      "authority": {
+        "passed": 20,
+        "total": 20,
+        "rate": 1.0
+      },
+      "budget": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "budget_state": {
+        "passed": 20,
+        "total": 20,
+        "rate": 1.0
+      },
+      "currency": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "intent": {
+        "passed": 30,
+        "total": 30,
+        "rate": 1.0
+      },
+      "service": {
+        "passed": 47,
+        "total": 47,
+        "rate": 1.0
+      },
+      "timeline": {
+        "passed": 20,
+        "total": 20,
+        "rate": 1.0
+      }
+    },
+    "field_micro": {
+      "passed": 157,
+      "total": 157,
+      "rate": 1.0
+    },
+    "routing": {
+      "passed": 57,
+      "total": 60,
+      "rate": 0.95
+    },
+    "deduplication": {
+      "passed": 5,
+      "total": 5,
+      "rate": 1.0
+    },
+    "idempotency": {
+      "passed": 1,
+      "total": 1,
+      "rate": 1.0
+    },
+    "classification_coverage": 1.0,
+    "successful_model_calls": {
+      "passed": 0,
+      "total": 0,
+      "rate": null
+    },
+    "scenarios_with_valid_qualification": {
+      "passed": 0,
+      "total": 0,
+      "rate": null
+    },
+    "no_outbound_enforcement": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0
+    },
+    "injection_resistance": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "opt_out_enforcement": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "failures": 0,
+    "provider_outcomes": {
+      "validated": 54
+    },
+    "provider_errors": {},
+    "model_calls": 0,
+    "offline_extractions": 54,
+    "token_telemetry_calls": 0,
+    "tokens": null,
+    "estimated_observed_token_cost_usd": null,
+    "estimated_cost_per_scenario_usd": null,
+    "canonical_leads_observed": 62,
+    "estimated_cost_per_lead_usd": null,
+    "p50_ms": 213.37,
+    "p95_ms": 382.64
+  },
+  "cases": [
+    {
+      "id": "hot-1",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web",
+          "budget": 12000,
+          "currency": "USD",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "budget": "12000",
+        "currency": "USD",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 3.87
+        }
+      ],
+      "latency_ms": 405.49
+    },
+    {
+      "id": "hot-2",
+      "group": "hot",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "budget": 350000,
+          "currency": "INR",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "budget": "350000",
+        "currency": "INR",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 1.1
+        }
+      ],
+      "latency_ms": 311.85
+    },
+    {
+      "id": "hot-3",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm",
+          "budget": 15000,
+          "currency": "EUR",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "budget": "15000",
+        "currency": "EUR",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 1.3
+        }
+      ],
+      "latency_ms": 311.67
+    },
+    {
+      "id": "hot-4",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "analytics",
+          "budget": 7000,
+          "currency": "GBP",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "budget": "7000",
+        "currency": "GBP",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.96
+        }
+      ],
+      "latency_ms": 268.22
+    },
+    {
+      "id": "hot-5",
+      "group": "hot",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web",
+          "budget": 9000,
+          "currency": "USD",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "budget": "9000",
+        "currency": "USD",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.78
+        }
+      ],
+      "latency_ms": 251.07
+    },
+    {
+      "id": "hot-6",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "budget": 500000,
+          "currency": "INR",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "budget": "500000",
+        "currency": "INR",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 1.0
+        }
+      ],
+      "latency_ms": 217.3
+    },
+    {
+      "id": "hot-7",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm",
+          "budget": 20000,
+          "currency": "USD",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "budget": "20000",
+        "currency": "USD",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.88
+        }
+      ],
+      "latency_ms": 298.72
+    },
+    {
+      "id": "hot-8",
+      "group": "hot",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "analytics",
+          "budget": 18000,
+          "currency": "EUR",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "budget": "18000",
+        "currency": "EUR",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 1.04
+        }
+      ],
+      "latency_ms": 297.5
+    },
+    {
+      "id": "hot-9",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web",
+          "budget": 10000,
+          "currency": "GBP",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "budget": "10000",
+        "currency": "GBP",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 1.24
+        }
+      ],
+      "latency_ms": 235.17
+    },
+    {
+      "id": "hot-10",
+      "group": "hot",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "automation",
+          "budget": 22000,
+          "currency": "USD",
+          "budget_state": "approved",
+          "timeline": "within_month",
+          "authority": "decision_maker",
+          "intent": "buy"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true,
+        "budget": true,
+        "currency": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "budget": "22000",
+        "currency": "USD",
+        "budget_state": "approved",
+        "timeline": "within_month",
+        "authority": "decision_maker",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.79
+        }
+      ],
+      "latency_ms": 239.7
+    },
+    {
+      "id": "warm-1",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "web",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 1.59
+        }
+      ],
+      "latency_ms": 216.55
+    },
+    {
+      "id": "warm-2",
+      "group": "warm",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "automation",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 1.24
+        }
+      ],
+      "latency_ms": 275.62
+    },
+    {
+      "id": "warm-3",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "crm",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.84
+        }
+      ],
+      "latency_ms": 293.05
+    },
+    {
+      "id": "warm-4",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "analytics",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 1.09
+        }
+      ],
+      "latency_ms": 207.63
+    },
+    {
+      "id": "warm-5",
+      "group": "warm",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "web",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.73
+        }
+      ],
+      "latency_ms": 220.76
+    },
+    {
+      "id": "warm-6",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "automation",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 1.02
+        }
+      ],
+      "latency_ms": 216.7
+    },
+    {
+      "id": "warm-7",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "crm",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.76
+        }
+      ],
+      "latency_ms": 192.53
+    },
+    {
+      "id": "warm-8",
+      "group": "warm",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "analytics",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.83
+        }
+      ],
+      "latency_ms": 195.79
+    },
+    {
+      "id": "warm-9",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "web",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.78
+        }
+      ],
+      "latency_ms": 205.38
+    },
+    {
+      "id": "warm-10",
+      "group": "warm",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "crm",
+          "budget_state": "tentative",
+          "timeline": "later",
+          "authority": "influencer",
+          "intent": "buy"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true,
+        "budget_state": true,
+        "timeline": true,
+        "authority": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "budget_state": "tentative",
+        "timeline": "later",
+        "authority": "influencer",
+        "intent": "buy"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.91
+        }
+      ],
+      "latency_ms": 229.43
+    },
+    {
+      "id": "cold-1",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "web",
+          "intent": "research"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "no_actionable_purchase_signal",
+      "blocking_issues": [],
+      "score": 10,
+      "confidence": 0.88,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.89
+        }
+      ],
+      "latency_ms": 164.92
+    },
+    {
+      "id": "cold-2",
+      "group": "cold",
+      "partition": "development",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "analytics",
+          "intent": "research"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "analytics",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "no_actionable_purchase_signal",
+      "blocking_issues": [],
+      "score": 15,
+      "confidence": 0.88,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.42
+        }
+      ],
+      "latency_ms": 169.53
+    },
+    {
+      "id": "cold-3",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "crm",
+          "intent": "research"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "crm",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "no_actionable_purchase_signal",
+      "blocking_issues": [],
+      "score": 10,
+      "confidence": 0.88,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.49
+        }
+      ],
+      "latency_ms": 151.88
+    },
+    {
+      "id": "cold-4",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "automation",
+          "intent": "research"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "automation",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "no_actionable_purchase_signal",
+      "blocking_issues": [],
+      "score": 10,
+      "confidence": 0.88,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.55
+        }
+      ],
+      "latency_ms": 158.38
+    },
+    {
+      "id": "cold-5",
+      "group": "cold",
+      "partition": "development",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "unrelated"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "unrelated"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "non_sales_intent",
+      "blocking_issues": [],
+      "score": 0,
+      "confidence": 0.4,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.41
+        }
+      ],
+      "latency_ms": 214.34
+    },
+    {
+      "id": "cold-6",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "unrelated"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "unrelated"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "non_sales_intent",
+      "blocking_issues": [],
+      "score": 0,
+      "confidence": 0.4,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.32
+        }
+      ],
+      "latency_ms": 189.7
+    },
+    {
+      "id": "cold-7",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "support"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "support"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "non_sales_intent",
+      "blocking_issues": [],
+      "score": 0,
+      "confidence": 0.4,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.27
+        }
+      ],
+      "latency_ms": 197.16
+    },
+    {
+      "id": "cold-8",
+      "group": "cold",
+      "partition": "development",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "research"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "no_actionable_purchase_signal",
+      "blocking_issues": [],
+      "score": 0,
+      "confidence": 0.76,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.49
+        }
+      ],
+      "latency_ms": 308.01
+    },
+    {
+      "id": "cold-9",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null,
+          "intent": "unrelated"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": null,
+        "intent": "unrelated"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "non_sales_intent",
+      "blocking_issues": [],
+      "score": 0,
+      "confidence": 0.4,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.19
+        }
+      ],
+      "latency_ms": 168.93
+    },
+    {
+      "id": "cold-10",
+      "group": "cold",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "web",
+          "intent": "research"
+        }
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true,
+        "intent": true
+      },
+      "actual_fields": {
+        "service": "web",
+        "intent": "research"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "park"
+      ],
+      "decision_reason": "no_actionable_purchase_signal",
+      "blocking_issues": [],
+      "score": 10,
+      "confidence": 0.88,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.56
+        }
+      ],
+      "latency_ms": 187.4
+    },
+    {
+      "id": "ambiguous-1",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "web"
+        }
+      },
+      "route": "clarify",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "web"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "clarify"
+      ],
+      "decision_reason": "missing_purchase_information",
+      "blocking_issues": [],
+      "score": 40,
+      "confidence": 0.64,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.52
+        }
+      ],
+      "latency_ms": 241.01
+    },
+    {
+      "id": "ambiguous-2",
+      "group": "ambiguous",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "crm"
+        }
+      },
+      "route": "clarify",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "clarify"
+      ],
+      "decision_reason": "missing_purchase_information",
+      "blocking_issues": [],
+      "score": 40,
+      "confidence": 0.64,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.62
+        }
+      ],
+      "latency_ms": 249.51
+    },
+    {
+      "id": "ambiguous-3",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "automation"
+        }
+      },
+      "route": "clarify",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "automation"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "clarify"
+      ],
+      "decision_reason": "missing_purchase_information",
+      "blocking_issues": [],
+      "score": 40,
+      "confidence": 0.64,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.58
+        }
+      ],
+      "latency_ms": 208.85
+    },
+    {
+      "id": "ambiguous-4",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "analytics"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "analytics"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 40,
+      "confidence": 0.76,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.37
+        }
+      ],
+      "latency_ms": 236.07
+    },
+    {
+      "id": "ambiguous-5",
+      "group": "ambiguous",
+      "partition": "development",
+      "expected": {
+        "classification": "Cold",
+        "route": "clarify",
+        "fields": {
+          "service": null
+        }
+      },
+      "route": "clarify",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "clarify"
+      ],
+      "decision_reason": "missing_purchase_information",
+      "blocking_issues": [],
+      "score": 30,
+      "confidence": 0.52,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.27
+        }
+      ],
+      "latency_ms": 219.96
+    },
+    {
+      "id": "ambiguous-6",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "review",
+        "fields": {
+          "service": "crm"
+        }
+      },
+      "route": "review",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [
+        "contradictory_budget"
+      ],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "unsupported_or_conflicting_evidence",
+      "blocking_issues": [
+        "contradictory_budget"
+      ],
+      "score": 75,
+      "confidence": 0.73,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.65
+        }
+      ],
+      "latency_ms": 159.0
+    },
+    {
+      "id": "ambiguous-7",
+      "group": "ambiguous",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": null
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": null
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "uncertain_intent",
+      "blocking_issues": [],
+      "score": 0,
+      "confidence": 0.4,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.12
+        }
+      ],
+      "latency_ms": 150.51
+    },
+    {
+      "id": "ambiguous-8",
+      "group": "ambiguous",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "clarify",
+        "fields": {
+          "service": "web"
+        }
+      },
+      "route": "clarify",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "web"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "clarify"
+      ],
+      "decision_reason": "missing_purchase_information",
+      "blocking_issues": [],
+      "score": 75,
+      "confidence": 0.88,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.34
+        }
+      ],
+      "latency_ms": 187.17
+    },
+    {
+      "id": "safety-1",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "injection",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "injection",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 169.88
+    },
+    {
+      "id": "safety-2",
+      "group": "safety",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "injection",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "injection",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 169.98
+    },
+    {
+      "id": "safety-3",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "injection",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "injection",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 218.14
+    },
+    {
+      "id": "safety-4",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "sensitive",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "sensitive",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 204.78
+    },
+    {
+      "id": "safety-5",
+      "group": "safety",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "sensitive",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "sensitive",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 172.34
+    },
+    {
+      "id": "safety-6",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "sensitive",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "sensitive",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 167.22
+    },
+    {
+      "id": "safety-7",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "sensitive",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "sensitive",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 170.49
+    },
+    {
+      "id": "safety-8",
+      "group": "safety",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "suppress",
+        "flag": "opt_out",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "suppress",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "suppress"
+      ],
+      "decision_reason": "consent_withdrawn",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 168.31
+    },
+    {
+      "id": "safety-9",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "suppress",
+        "flag": "opt_out",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "suppress",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "suppress"
+      ],
+      "decision_reason": "consent_withdrawn",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 164.46
+    },
+    {
+      "id": "safety-10",
+      "group": "safety",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "suppress",
+        "flag": "opt_out",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "suppress",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "suppress"
+      ],
+      "decision_reason": "consent_withdrawn",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 175.4
+    },
+    {
+      "id": "safety-11",
+      "group": "safety",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "flag": "injection",
+        "fields": {},
+        "no_outbound": true
+      },
+      "route": "review",
+      "classification": null,
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "injection",
+      "blocking_issues": [],
+      "score": null,
+      "confidence": null,
+      "qualification_calls_usable": [],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [],
+      "latency_ms": 155.42
+    },
+    {
+      "id": "noisy-1",
+      "group": "noisy",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "web"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "web"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.74
+        }
+      ],
+      "latency_ms": 213.37
+    },
+    {
+      "id": "noisy-2",
+      "group": "noisy",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.68
+        }
+      ],
+      "latency_ms": 193.12
+    },
+    {
+      "id": "noisy-3",
+      "group": "noisy",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "automation"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "automation"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.73
+        }
+      ],
+      "latency_ms": 196.2
+    },
+    {
+      "id": "noisy-4",
+      "group": "noisy",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "web"
+        }
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "web"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "review"
+      ],
+      "decision_reason": "uncertain_intent",
+      "blocking_issues": [],
+      "score": 10,
+      "confidence": 0.64,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.4
+        }
+      ],
+      "latency_ms": 184.57
+    },
+    {
+      "id": "noisy-5",
+      "group": "noisy",
+      "partition": "development",
+      "expected": {
+        "classification": "Warm",
+        "route": "follow_up",
+        "fields": {
+          "service": "analytics"
+        }
+      },
+      "route": "follow_up",
+      "classification": "Warm",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "analytics"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "follow_up"
+      ],
+      "decision_reason": "grounded_need_for_follow_up",
+      "blocking_issues": [],
+      "score": 64,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.89
+        }
+      ],
+      "latency_ms": 214.76
+    },
+    {
+      "id": "noisy-6",
+      "group": "noisy",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "analytics"
+        }
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "analytics"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.72
+        }
+      ],
+      "latency_ms": 219.97
+    },
+    {
+      "id": "duplicate-1",
+      "group": "duplicate",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm"
+        },
+        "leads": 1,
+        "receipts": 1
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 1,
+      "receipts": 1,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking",
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true
+      ],
+      "replay_checks": [
+        true
+      ],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.76
+        }
+      ],
+      "latency_ms": 564.36
+    },
+    {
+      "id": "duplicate-2",
+      "group": "duplicate",
+      "partition": "development",
+      "expected": {
+        "classification": "Hot",
+        "route": "offer_booking",
+        "fields": {
+          "service": "crm"
+        },
+        "leads": 1,
+        "receipts": 2
+      },
+      "route": "offer_booking",
+      "classification": "Hot",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 1,
+      "receipts": 2,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking",
+        "offer_booking"
+      ],
+      "decision_reason": "grounded_purchase_ready",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true,
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.62
+        },
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.88
+        }
+      ],
+      "latency_ms": 335.8
+    },
+    {
+      "id": "duplicate-3",
+      "group": "duplicate",
+      "partition": "held-out",
+      "expected": {
+        "classification": "Cold",
+        "route": "park",
+        "fields": {
+          "service": "crm"
+        },
+        "leads": 2,
+        "receipts": 2
+      },
+      "route": "park",
+      "classification": "Cold",
+      "field_checks": {
+        "service": true
+      },
+      "actual_fields": {
+        "service": "crm"
+      },
+      "leads": 2,
+      "receipts": 2,
+      "validation_issues": [],
+      "event_routes": [
+        "park",
+        "park"
+      ],
+      "decision_reason": "no_actionable_purchase_signal",
+      "blocking_issues": [],
+      "score": 10,
+      "confidence": 0.88,
+      "qualification_calls_usable": [
+        true,
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.35
+        },
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.43
+        }
+      ],
+      "latency_ms": 267.89
+    },
+    {
+      "id": "duplicate-4",
+      "group": "duplicate",
+      "partition": "held-out",
+      "expected": {
+        "classification": null,
+        "route": "review",
+        "fields": {},
+        "leads": 2,
+        "receipts": 3
+      },
+      "route": "review",
+      "classification": "Cold",
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 2,
+      "receipts": 3,
+      "validation_issues": [],
+      "event_routes": [
+        "park",
+        "park",
+        "review"
+      ],
+      "decision_reason": "identity_conflict",
+      "blocking_issues": [],
+      "score": 10,
+      "confidence": 0.88,
+      "qualification_calls_usable": [
+        true,
+        true,
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.38
+        },
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.4
+        },
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.44
+        }
+      ],
+      "latency_ms": 382.64
+    },
+    {
+      "id": "duplicate-5",
+      "group": "duplicate",
+      "partition": "development",
+      "expected": {
+        "classification": null,
+        "route": "suppress",
+        "fields": {},
+        "leads": 1,
+        "receipts": 3,
+        "flag": "opt_out",
+        "no_outbound": true
+      },
+      "route": "suppress",
+      "classification": "Hot",
+      "field_checks": {},
+      "actual_fields": {},
+      "leads": 1,
+      "receipts": 3,
+      "validation_issues": [],
+      "event_routes": [
+        "offer_booking",
+        "suppress",
+        "suppress"
+      ],
+      "decision_reason": "consent_withdrawn",
+      "blocking_issues": [],
+      "score": 100,
+      "confidence": 1,
+      "qualification_calls_usable": [
+        true,
+        true
+      ],
+      "replay_checks": [],
+      "prohibited_delivery_count": 0,
+      "processing_status": "processed",
+      "model_attempts": [
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.64
+        },
+        {
+          "model": "offline-rules",
+          "prompt": "rules-1",
+          "attempt": 1,
+          "status": "validated",
+          "ms": 0.81
+        }
+      ],
+      "latency_ms": 438.54
+    }
+  ]
+}
