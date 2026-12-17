@@ -17,10 +17,11 @@ from backend.app.application.runtime import Runtime
 from backend.app.application.workflow import IngressLimit, receipt_view
 from backend.app.core.config import Settings
 from backend.app.core.faults import Faults
+from backend.app.core.telemetry import estimate_usd
 from backend.app.domain.events import InstagramPayload, LeadEvent, Qualification, StrictModel, WebsitePayload, redact
-from backend.app.domain.policy import score
+from backend.app.domain.policy import score, transition
 from backend.app.infrastructure.db import Action, Audit, Conversation, DeliveryRecord, Identity, Lead, Receipt, Review, uid
-from backend.app.repositories.sql import SqlAudit, lock_workflow
+from backend.app.repositories.sql import SqlAudit, cancel_actions, lock_workflow
 
 logger = logging.getLogger("leadpilot")
 ROOT = Path(__file__).resolve().parents[3]
@@ -210,6 +211,10 @@ def create_app(config=None, runtime=None):
                     first_delivery[action.lead_id] = min(current, action.delivered_at) if current else action.delivered_at
             speeds = [(first_delivery[lead.id] - lead.created_at).total_seconds() for lead in leads if lead.id in first_delivery]
             booked = session.scalar(select(func.count()).select_from(Conversation).where(Conversation.state["booking"]["simulated"].as_boolean() == True))
+            replays = session.scalar(select(func.count()).select_from(Audit).where(Audit.node == "webhook_replay"))
+            extraction = session.scalars(select(Audit).where(Audit.node == "structured_extraction"))
+            costs = [value for node in extraction for attempt in node.detail.get("attempts", [])
+                     if (value := estimate_usd(attempt.get("model"), attempt.get("usage"))) is not None]
             return {"leads": len(leads), "bands": counts, "booked": booked,
                     "open_reviews": sum(item.state == "open" for item in reviews),
                     "accepted_reviews": sum(item.state == "accepted" for item in reviews),
@@ -217,6 +222,9 @@ def create_app(config=None, runtime=None):
                     "processed": sum(item.status == "processed" for item in receipts),
                     "sent": sum(item.status == "sent" for item in actions),
                     "outbox_attention": sum(item.status in {"retry", "dead", "uncertain"} for item in actions),
+                    "replays_prevented": replays,
+                    "estimated_model_cost_usd": round(sum(costs), 8) if costs else None,
+                    "hot_lead_share": round(counts["Hot"] / len(leads), 4) if leads else None,
                     "deduplicated_events": sum(item.lead_id is not None for item in receipts) - len({item.lead_id for item in receipts if item.lead_id}),
                     "average_speed_to_lead_seconds": round(sum(speeds) / len(speeds), 1) if speeds else None,
                     "sla_violation_24h": sum((first_delivery.get(lead.id, now) - lead.created_at) > timedelta(hours=24)
@@ -262,6 +270,25 @@ def create_app(config=None, runtime=None):
     @app.post("/api/what-if", dependencies=[Depends(operator)])
     def what_if(qualification: Qualification):
         return score(qualification)
+
+    @app.post("/api/leads/{lead_id}/close", dependencies=[Depends(operator)])
+    def close_lead(lead_id: str):
+        now = runtime.clock.now()
+        with runtime.sessions.begin() as session:
+            lock_workflow(session)
+            lead = session.get(Lead, lead_id)
+            if lead is None:
+                raise HTTPException(404, "Lead not found")
+            if lead.status != "Closed":
+                try:
+                    transition(lead, "Closed")
+                except ValueError as exc:
+                    raise HTTPException(409, "The current lifecycle stage cannot be closed") from exc
+                cancel_actions(session, lead.id)
+                lead.route = "closed"
+                lead.updated_at = now
+                SqlAudit(session, now).record(uid(), "operator_close", {"status": lead.status}, lead.id)
+            return {"status": lead.status}
 
     @app.get("/api/reviews", dependencies=[Depends(operator)])
     def list_reviews():
@@ -310,7 +337,7 @@ def create_app(config=None, runtime=None):
     @app.get("/api/queue", dependencies=[Depends(operator)])
     def queue():
         with runtime.sessions() as session:
-            actions = session.scalars(select(Action).where(Action.status.in_(("pending", "dispatching", "retry", "dead", "uncertain", "suppressed", "cancelled")))
+            actions = session.scalars(select(Action).where(Action.status.in_(("pending", "dispatching", "retry", "dead", "uncertain", "suppressed", "cancelled", "cancel_requested")))
                                       .order_by(Action.created_at.desc()).limit(200))
             receipts = session.scalars(select(Receipt).where(Receipt.status.in_(("processing", "queued", "retry", "dead")))
                                        .order_by(Receipt.created_at.desc()).limit(200))
@@ -375,4 +402,3 @@ def create_app(config=None, runtime=None):
 
 
 app = create_app()
-

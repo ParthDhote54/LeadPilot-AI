@@ -12,8 +12,6 @@ from time import perf_counter, sleep
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from backend.app.api.main import create_app
-from backend.app.application.runtime import Runtime
 from backend.app.core.config import Clock, Settings
 from backend.app.core.telemetry import TOKEN_PRICES, estimate_usd
 from backend.app.infrastructure.db import Audit, DeliveryRecord, Lead, Receipt
@@ -59,6 +57,9 @@ def numeric_match(field, actual, expected):
 
 
 def run_case(scenario, mode, variant, model):
+    from backend.app.api.main import create_app
+    from backend.app.application.runtime import Runtime
+
     with TemporaryDirectory(prefix="leadpilot_eval_") as directory:
         url = f"sqlite:///{(Path(directory) / 'eval.db').as_posix()}"
         config = Settings(environment="test", database_url=url, model_mode=mode, gemini_model=model,
@@ -159,6 +160,7 @@ def summarize(rows, mode, model):
     cost = estimate_usd(model, tokens)
     estimated = round(cost, 8) if cost is not None else None
     known = sum(sum(row.values()) for row in matrix.values())
+    canonical_leads = sum(row.get("leads", 0) for row in rows)
     return {
         "scenarios": len(rows), "classification_cases": known,
         "classification_accuracy": ratio(sum(matrix[band][band] for band in BANDS), known),
@@ -175,6 +177,8 @@ def summarize(rows, mode, model):
         "token_telemetry_calls": len(usage), "tokens": tokens,
         "estimated_observed_token_cost_usd": estimated,
         "estimated_cost_per_scenario_usd": round(estimated / len(rows), 8) if estimated is not None else None,
+        "canonical_leads_observed": canonical_leads,
+        "estimated_cost_per_lead_usd": round(estimated / canonical_leads, 8) if estimated is not None and canonical_leads else None,
         "p50_ms": latencies[ceil(.50 * len(latencies)) - 1] if latencies else None,
         "p95_ms": latencies[ceil(.95 * len(latencies)) - 1] if latencies else None,
     }
@@ -221,4 +225,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

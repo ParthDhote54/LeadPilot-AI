@@ -64,12 +64,13 @@ class SqlAudit:
         self.session.add(Audit(correlation_id=correlation, node=node, detail=detail, lead_id=lead_id, created_at=self.now))
 
 
-def cancel_actions(session, lead_id, *, include_dispatching=False):
-    statuses = PENDING if include_dispatching else ("pending", "retry")
-    session.execute(update(Action).where(Action.lead_id == lead_id, Action.status.in_(statuses))
+def cancel_actions(session, lead_id):
+    pending = update(Action).where(Action.lead_id == lead_id, Action.status.in_(PENDING))
+    session.execute(pending.where(Action.reserved_at.is_(None))
                     .values(status="cancelled", error="policy_suppressed"))
+    session.execute(pending.where(Action.reserved_at.is_not(None))
+                    .values(status="cancel_requested", error="policy_suppressed"))
 
 
 def review(session, lead_id, correlation, reason, now):
     session.add(Review(lead_id=lead_id, correlation_id=correlation, reason=reason, created_at=now))
-

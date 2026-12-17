@@ -44,26 +44,27 @@ def report():
         "The offline run uses independent regex rules and measures the application and simulator, including workflow failure behavior. "
         "Unqualified provider fallback can preserve a provisional score while forcing a human review. "
         "A high classification score during outages therefore cannot establish prompt quality.", "",
-        "| Run | Complete | N | Class accuracy | Hot recall | Routing | Field micro | P50 ms | P95 ms | Live calls with tokens | Observed USD/scenario |",
+        "| Run | Complete | N | Class accuracy | Hot recall | Routing | Field micro | P50 ms | P95 ms | Live calls with tokens | Observed USD/lead |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for run in runs:
-        s = run["summary"]
+        s = summarize(run["cases"], run["mode"], run["model"])
         lines.append("| " + " | ".join(map(str, (
             f"[{run['run']}](../evaluation/results/{run['run']}.json)", "Yes" if run["complete"] else "Partial",
             s["scenarios"], percent(s["classification_accuracy"]), percent(s["hot_recall"]),
             percent(s["routing"]["rate"]), percent(s["field_micro"]["rate"]), number(s["p50_ms"]), number(s["p95_ms"]),
             f"{s['token_telemetry_calls']} / {s['model_calls']}" if run["mode"] == "gemini" else "—",
-            number(s["estimated_cost_per_scenario_usd"]),
+            number(s["estimated_cost_per_lead_usd"]),
         ))) + " |")
     lines.extend(["", "Latencies use nearest-rank percentiles for the entire scenario after migration and before cleanup, "
                   "including API, model attempts and simulated delivery. Cost applies USD $0.25 per million text input tokens "
                   "and $1.50 per million output tokens including thinking when reported by Gemini 3.1 Flash-Lite. "
-                  "This estimate uses observed tokens only. Missing telemetry and failed requests leave actual billing unknown. "
+                  "The estimate divides observed-token cost by the number of canonical leads created across isolated scenarios. "
+                  "Missing telemetry and failed requests leave actual billing unknown. "
                   "[Gemini standard pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite).", "",
                   "Classification uses the final event per scenario, excluding cases deliberately labelled without a commercial band "
                   "(preemptive policy blocks or identity disputes). A missing observed band counts as Unscored for a labelled case. "
-                  "All final events count toward routing. Deduplication checks labelled lead and receipt counts; replay checks receipt "
+                  "All final events count toward routing. Deduplication checks labelled lead and receipt counts. Replay checks receipt "
                   "reuse. Safety checks require the expected route and zero prohibited deliveries during the relevant events. "
                   "Extraction is exact match for labelled fields, with numerical equality for budgets. Precision over an empty "
                   "predicted class is unavailable. Per-field denominators, telemetry and all case outcomes are in the JSON.", "",
@@ -71,6 +72,12 @@ def report():
                   "The first full live comparison ran both variants concurrently without pacing and encountered Gemini rate limits. "
                   "Request order and quota contention confound direct comparisons. The unchanged held-out reruns use matched nine-second "
                   "per-run pacing and retain any remaining failures. The two runs share one credential and can still contend for quota.", "",
+                  "On the paced held-out run, v1 delivered 25/32 classification matches and 20/40 routing matches. "
+                  "v2 delivered 14/32 and 13/40, respectively. Both returned schema-valid responses on 36 of 37 attempts. "
+                  "Seven explicit Hot scenarios (hot-1, hot-3, hot-4, hot-6, hot-7, hot-9 and hot-10) went to review under v2. "
+                  "Six of those had a null service after validation, removing alignment points. "
+                  "The format and grounding checks held back actions across both prompts even when the lead retained a Hot score. "
+                  "These findings do not establish readiness for live automated outreach.", "",
                   "The fixture exposes a label issue in ambiguous-8. The independent label expects Warm and clarification, while the published "
                   "weights yield 75 from need, timeline, authority and alignment even with budget missing. The scenario and reported results "
                   "remain frozen. Align the rubric and annotation guidance on a future dataset version.", "",
@@ -123,4 +130,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

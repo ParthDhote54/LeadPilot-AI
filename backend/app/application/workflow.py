@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import logging
 import random
 import re
@@ -8,7 +8,7 @@ from sqlalchemy import func, select, update
 
 from backend.app.domain.events import LeadEvent, redact, safety
 from backend.app.domain.policy import transition
-from backend.app.infrastructure.db import Action, Conversation, Receipt, uid
+from backend.app.infrastructure.db import Action, Audit, Conversation, Receipt, Review, uid
 from backend.app.repositories.sql import SqlAudit, SqlLeads, cancel_actions, lock_workflow, review
 from backend.app.workflows.qualification import build_graph, invoke
 
@@ -42,7 +42,7 @@ def opt_out(session, lead, now):
 
 class LeadWorkflow:
     def __init__(self, factory, config, clock, model, faults, booking,
-                 leads=SqlLeads, audit=SqlAudit):
+                 leads=SqlLeads, audit=SqlAudit, trace=None):
         self.sessions = factory
         self.config = config
         self.clock = clock
@@ -51,6 +51,7 @@ class LeadWorkflow:
         self.booking = booking
         self.leads = leads
         self.audit = audit
+        self.trace = trace
 
     def ingress(self, event):
         now = self.clock.now()
@@ -74,13 +75,23 @@ class LeadWorkflow:
             session.add(receipt)
             session.flush()
             self.audit(session, now).record(receipt.id, "capture", {"source": event.source, "kind": event.kind})
-            if flag == "opt_out":
+            if flag:
                 leads = self.leads(session)
-                lead, _, _, candidates = leads.resolve(event, now)
+                lead, thread, _, candidates = leads.resolve(event, now)
                 session.flush()
-                for lead_id in candidates:
-                    opt_out(session, leads.get(lead_id), now)
-                    self.audit(session, now).record(receipt.id, "immediate_opt_out", {"route": "suppress"}, lead_id)
+                if flag == "opt_out":
+                    for lead_id in candidates:
+                        opt_out(session, leads.get(lead_id), now)
+                        self.audit(session, now).record(receipt.id, "immediate_opt_out", {"route": "suppress"}, lead_id)
+                elif not lead.opted_out:
+                    if lead.status not in {"Closed", "Handed Over"}:
+                        transition(lead, "Handed Over")
+                    lead.route = "review"
+                    lead.updated_at = now
+                    thread.deadline = None
+                    cancel_actions(session, lead.id)
+                    review(session, lead.id, receipt.id, f"{flag}: verify evidence and consent", now)
+                    self.audit(session, now).record(receipt.id, "immediate_handover", {"route": "review", "flag": flag}, lead.id)
                 receipt.lead_id = lead.id
             return receipt_view(receipt), False
 
@@ -88,6 +99,14 @@ class LeadWorkflow:
         now = self.clock.now()
         with self.sessions.begin() as session:
             lock_workflow(session)
+            exhausted = session.scalars(select(Receipt).where(Receipt.status == "processing",
+                                        Receipt.available_at <= now, Receipt.attempts >= self.config.max_attempts))
+            for item in exhausted:
+                item.status = "dead"
+                item.lease_token = None
+                item.result = {"error": "processing_lease_exhausted", "action": "operator_review"}
+                self.audit(session, now).record(item.id, "error_handling",
+                    {"status": "dead", "attempt": item.attempts, "code": "processing_lease_exhausted"}, item.lead_id)
             session.execute(update(Receipt).where(Receipt.status == "processing", Receipt.available_at <= now)
                             .values(status="queued", lease_token=None))
             if session.scalar(select(Receipt.id).where(Receipt.status == "processing").limit(1)):
@@ -109,6 +128,7 @@ class LeadWorkflow:
             return False
         receipt_id, token, event = claim
         start = perf_counter()
+        started_at = datetime.now(timezone.utc)
         last_context = None
         try:
             with self.sessions() as read:
@@ -117,7 +137,7 @@ class LeadWorkflow:
             with self.sessions.begin() as session:
                 last_context = Persistence(self, session, receipt_id, token, start)
                 graph = build_graph(self.model, self.faults, self.config.review_threshold, last_context)
-                invoke(graph, event, history[-7:], bool(COMMAND.fullmatch(event.text)))
+                state = invoke(graph, event, history[-7:], bool(COMMAND.fullmatch(event.text)))
         except Exception as exc:
             now = self.clock.now()
             with self.sessions.begin() as session:
@@ -137,6 +157,9 @@ class LeadWorkflow:
                                  {"status": receipt.status, "attempt": receipt.attempts, "code": type(exc).__name__,
                                   "latency_ms": round((perf_counter() - start) * 1000, 2)}, receipt.lead_id)
             logger.warning("workflow_failed correlation=%s error_type=%s", receipt_id, type(exc).__name__)
+        else:
+            if self.trace:
+                self.trace.publish(receipt_id, started_at, state["route"], state["timeline"])
         return True
 
     def expire_one(self):
@@ -213,6 +236,8 @@ class Persistence:
             self.thread.state = {**self.thread.state, "history": history}
             self.thread.deadline = None
         self.receipt.lead_id = self.lead.id
+        self.session.execute(update(Audit).where(Audit.correlation_id == self.receipt.id, Audit.lead_id.is_(None))
+                             .values(lead_id=self.lead.id))
         self.lead.updated_at = self.now
         context = {"fixed_route": fixed, "conflict": conflict, "consent": self.thread.consent,
                    "already_clarified": bool(self.thread.state.get("clarified")), "stale_event": stale}
@@ -245,7 +270,8 @@ class Persistence:
             cancel_actions(self.session, lead.id)
             why = state["guard"] or ("identity_conflict" if context["conflict"] else
                                      ", ".join(state["certainty"]["issues"]) or "confidence_or_consent")
-            review(self.session, lead.id, self.receipt.id, f"{why}: verify evidence and consent", self.now)
+            if not self.session.scalar(select(Review.id).where(Review.correlation_id == self.receipt.id)):
+                review(self.session, lead.id, self.receipt.id, f"{why}: verify evidence and consent", self.now)
         elif route == "park":
             transition(lead, "Parked")
         elif route == "clarify":
@@ -279,6 +305,7 @@ class Persistence:
                 Action.status == "sent").order_by(Action.created_at.desc()).limit(1))
             if offer_delivered and chosen in {slot["id"] for slot in thread.state.get("slots", [])}:
                 thread.state = {**thread.state, "selected": chosen}
+                self.lead.route = "confirm_booking"
                 self.booking_result = {"selected": chosen, "next": "Reply CONFIRM to reserve"}
             else:
                 self.booking_result = {"error": "slot_not_offered"}
@@ -286,11 +313,13 @@ class Persistence:
             result = self.workflow.booking.reserve(self.session, thread.state["selected"], self.lead.id, self.now)
             if result:
                 transition(self.lead, "Booked")
+                self.lead.route = "booked"
                 thread.state = {**thread.state, "booking": result}
                 self.enqueue("booking_confirmation", result)
             else:
                 thread.state = {**thread.state, "selected": None}
                 transition(self.lead, "Handed Over")
+                self.lead.route = "review"
                 review(self.session, self.lead.id, self.receipt.id, "slot_unavailable: offer verified alternatives", self.now)
             self.booking_result = result or {"error": "slot_unavailable"}
         else:
@@ -311,4 +340,3 @@ class Persistence:
         logger.info("workflow_processed correlation=%s route=%s latency_ms=%s",
                     self.receipt.id, state["route"], elapsed)
         return {}
-

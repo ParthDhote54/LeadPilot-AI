@@ -63,7 +63,8 @@ def build_graph(model, faults, threshold, callbacks):
 
     def assess(state):
         extraction = state.get("extraction") or Extraction(Qualification(), [], False, [])
-        return {"certainty": confidence(extraction.qualification, extraction.valid, extraction.issues)}
+        result = confidence(extraction.qualification, extraction.valid, extraction.issues)
+        return {"certainty": result, "_detail": result}
 
     def scoring(state):
         result = score(state.get("extraction", Extraction(Qualification(), [], False, [])).qualification)
@@ -116,4 +117,3 @@ def build_graph(model, faults, threshold, callbacks):
 def invoke(graph, event, history, booking_command):
     with tracing_context(enabled=False):
         return graph.invoke({"event": event, "history": history, "booking_command": booking_command})
-

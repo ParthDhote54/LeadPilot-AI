@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import os
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 import pytest
@@ -15,6 +16,7 @@ from backend.app.domain.events import LeadEvent, WebsitePayload
 from backend.app.infrastructure.db import Action, Audit, Conversation, DeliveryRecord, Lead, Receipt, Review, make_engine, uid
 from backend.app.infrastructure.migrate import upgrade
 from backend.app.integrations.simulation import DeliveryFailure
+from backend.app.integrations.qualification import GeminiProvider
 from evaluation.scripts.run import drain, payload
 
 NOW = datetime(2026, 12, 17, 10, tzinfo=timezone.utc)
@@ -160,6 +162,19 @@ def test_comment_does_not_grant_consent(runtime):
         drain(runtime)
         assert result(client, created)["result"]["route"] == "review"
         assert not read_count(runtime, Action)
+
+
+def test_sensitive_intake_cancels_previous_pending_outreach_before_worker_tick(runtime):
+    with TestClient(create_app(runtime.config, runtime)) as client:
+        previous = push(client, HOT, 0)
+        assert runtime.workflow.process_one()
+        complaint = push(client, "I want to file a complaint.", 1, actor=0)
+        assert complaint["lead_id"] == result(client, previous)["lead_id"]
+        assert read_count(runtime, Review) == 1
+        drain(runtime)
+        assert result(client, complaint)["result"]["route"] == "review"
+        assert read_count(runtime, Review) == 1
+        assert not read_count(runtime, DeliveryRecord)
 
 
 @pytest.mark.parametrize("fault", ["llm_timeout", "llm_malformed"])
@@ -326,3 +341,70 @@ def test_feedback_is_audited_and_does_not_authorize_delivery(runtime):
         assert result(client, incoming)["result"]["route"] == "review"
         assert not read_count(runtime, DeliveryRecord)
 
+
+def test_lost_ack_is_reconciled_after_opt_out(runtime):
+    runtime.faults.arm("lost_ack", 1)
+    with TestClient(create_app(runtime.config, runtime)) as client:
+        first = push(client, WARM, 0)
+        drain(runtime)
+        assert read_count(runtime, DeliveryRecord) == 1
+        push(client, "STOP", 1, actor=0)
+        drain(runtime)
+        assert read_count(runtime, DeliveryRecord) == 1
+        detail = client.get("/api/leads/" + result(client, first)["lead_id"]).json()
+        assert detail["status"] == "Opted-out"
+        assert detail["actions"][0]["status"] == "sent"
+
+
+def test_operator_close_prevents_requalification(runtime):
+    with TestClient(create_app(runtime.config, runtime)) as client:
+        first = push(client, COLD, 0)
+        drain(runtime)
+        lead_id = result(client, first)["lead_id"]
+        assert client.post(f"/api/leads/{lead_id}/close", json={}).json()["status"] == "Closed"
+        second = push(client, HOT, 1, actor=0)
+        drain(runtime)
+        assert result(client, second)["result"]["route"] == "ignored"
+        assert not read_count(runtime, DeliveryRecord)
+
+
+def test_crashed_worker_receipt_lease_has_bounded_recovery(runtime):
+    runtime.config.max_attempts = 1
+    with TestClient(create_app(runtime.config, runtime)) as client:
+        incoming = push(client, WARM, 0)
+        assert runtime.workflow._claim()
+        runtime.clock.advance(1)
+        assert not runtime.workflow.process_one()
+        assert result(client, incoming)["status"] == "dead"
+        assert result(client, incoming)["result"]["error"] == "processing_lease_exhausted"
+        assert not read_count(runtime, Lead)
+
+
+def test_crashed_dispatch_lease_does_not_retry_forever(runtime):
+    runtime.config.max_attempts = 1
+    with TestClient(create_app(runtime.config, runtime)) as client:
+        push(client, WARM, 0)
+        assert runtime.workflow.process_one()
+        claim, _ = runtime.outbox.claim()
+        assert claim
+        runtime.clock.advance(1)
+        drain(runtime)
+        queued, = client.get("/api/queue").json()["actions"]
+        assert queued["status"] == "uncertain"
+        assert queued["error"] == "dispatch_lease_exhausted"
+        assert read_count(runtime, Review) == 1
+
+
+def test_structured_adapter_repairs_at_most_once_and_requires_grounding():
+    adapter = GeminiProvider.__new__(GeminiProvider)
+    adapter.model, adapter.version = "fixture-gemini", "v2"
+    raw = SimpleNamespace(usage_metadata=None, response_metadata={})
+    responses = iter([
+        {"raw": raw, "parsed": None},
+        {"raw": raw, "parsed": {"need": "buy a website", "budget": 9000000, "evidence": {"budget": "website"}}},
+    ])
+    adapter.client = SimpleNamespace(invoke=lambda messages: next(responses))
+    output = adapter.extract(["I want a website."])
+    assert [item["status"] for item in output.attempts] == ["invalid_output", "validated"]
+    assert output.qualification.budget is None and output.qualification.need is None
+    assert set(output.issues) == {"ungrounded_budget", "ungrounded_need"}
