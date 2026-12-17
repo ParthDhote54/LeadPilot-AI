@@ -212,18 +212,20 @@ class Persistence:
         stale = self.thread.last_event_at is not None and event.occurred_at < self.thread.last_event_at
         flag = state["guard"]
         fixed = None
+        fixed_reason = None
         if self.lead.opted_out or flag == "opt_out":
             for candidate in candidates if flag == "opt_out" else [self.lead.id]:
                 opt_out(self.session, self.workflow.leads(self.session).get(candidate), self.now)
-            fixed = "suppress"
+            fixed, fixed_reason = "suppress", "consent_withdrawn"
         elif self.lead.status == "Closed":
-            fixed = "ignored"
+            fixed, fixed_reason = "ignored", "lead_closed"
         elif flag or conflict:
-            fixed = "review"
+            fixed, fixed_reason = "review", flag or "identity_conflict"
         elif stale or self.lead.status in {"Handed Over", "Booked"}:
-            fixed = "ignored"
+            fixed, fixed_reason = "ignored", "stale_event" if stale else "terminal_lead_state"
         elif state["booking_command"]:
             fixed = "booking_reply" if self.lead.status == "Booking Pending" and self.thread.consent else "ignored"
+            fixed_reason = "booking_command_received" if fixed == "booking_reply" else "booking_command_not_authorized"
         else:
             transition(self.lead, "Qualifying")
         if not stale and not self.lead.opted_out and not flag and not conflict and fixed != "ignored":
@@ -239,7 +241,7 @@ class Persistence:
         self.session.execute(update(Audit).where(Audit.correlation_id == self.receipt.id, Audit.lead_id.is_(None))
                              .values(lead_id=self.lead.id))
         self.lead.updated_at = self.now
-        context = {"fixed_route": fixed, "conflict": conflict, "consent": self.thread.consent,
+        context = {"fixed_route": fixed, "fixed_reason": fixed_reason, "conflict": conflict, "consent": self.thread.consent,
                    "already_clarified": bool(self.thread.state.get("clarified")), "stale_event": stale}
         return {"context": context, "_detail": {"lead_id": self.lead.id, "status": self.lead.status, **context}}
 
@@ -258,7 +260,7 @@ class Persistence:
             qualification = state["extraction"].qualification.model_dump(mode="json")
             lead.qualification = {**qualification, "missing": state["missing"]}
             lead.scoring = state["result"]
-            lead.certainty = state["certainty"]
+            lead.certainty = {**state["certainty"], "route_reason": state["route_reason"]}
             thread.state = {**thread.state, "missing": state["missing"], "timed_out": False}
             transition(lead, "Scored")
         if route != "ignored":
@@ -268,8 +270,7 @@ class Persistence:
                 transition(lead, "Handed Over")
             thread.deadline = None
             cancel_actions(self.session, lead.id)
-            why = state["guard"] or ("identity_conflict" if context["conflict"] else
-                                     ", ".join(state["certainty"]["issues"]) or "confidence_or_consent")
+            why = state["route_reason"]
             if not self.session.scalar(select(Review.id).where(Review.correlation_id == self.receipt.id)):
                 review(self.session, lead.id, self.receipt.id, f"{why}: verify evidence and consent", self.now)
         elif route == "park":
@@ -289,6 +290,7 @@ class Persistence:
                 self.enqueue("offer_booking", {"slots": slots})
             else:
                 lead.route = "review"
+                lead.certainty = {**lead.certainty, "route_reason": "no_available_slots"}
                 transition(lead, "Handed Over")
                 review(self.session, lead.id, self.receipt.id, "no_available_slots: arrange consultation manually", self.now)
         elif route == "booking_reply":

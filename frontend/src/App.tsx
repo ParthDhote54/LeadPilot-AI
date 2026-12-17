@@ -104,6 +104,8 @@ function LeadDetail({id, refresh, initial, back}: {id: string; refresh: number; 
   const [closeError, setCloseError] = useState('');
   if (error || !data) return <><button className="ghost" onClick={back}>Back to leads</button><Failure text={error}/>{!error && <Empty text="Loading lead…"/>}</>;
   const q = data.qualification;
+  const routing = data.timeline.find(event => event.node === 'routing_policy' && event.detail.route === data.route);
+  const reason = typeof routing?.detail.reason === 'string' ? routing.detail.reason : data.certainty.route_reason;
   return <>
     <button className="ghost back" onClick={back}>← Back to leads</button>
     <div className="page-title"><div><h1>{q.company || q.need || 'Lead details'}</h1><p>{data.id} · {closeState || data.status}</p></div><div className="toolbar"><Pill value={data.scoring.classification}/>
@@ -116,7 +118,7 @@ function LeadDetail({id, refresh, initial, back}: {id: string; refresh: number; 
     {tab === 'Decision' && <div className="grid two">
       <Panel title="Score breakdown" subtitle={data.scoring.reason || 'No classification recorded'}><div className="body">
         {Object.entries(weights).map(([field, max]) => <div className="score" key={field}><div><strong>{friendly(field)}</strong><span>{data.scoring.points?.[field] ?? 0} / {max}</span></div><div className="track"><div className="fill" style={{width: (data.scoring.points?.[field] ?? 0) * 100 / max + '%'}}/></div><small>{data.scoring.evidence?.[field] || 'No supporting evidence recorded'}</small></div>)}</div></Panel>
-      <div className="stack"><Panel title="Routing decision"><dl className="kv"><div><dt>Authorized next step</dt><dd>{friendly(data.route)}</dd></div><div><dt>Confidence</dt><dd>{percent(data.certainty.value)}</dd></div><div><dt>Calculation</dt><dd>{data.certainty.base ?? 0} + {data.certainty.coverage ?? 0} − {data.certainty.penalty ?? 0}</dd></div><div><dt>Missing information</dt><dd>{q.missing?.join(', ') || '—'}</dd></div><div><dt>Policy issues</dt><dd>{data.certainty.issues?.join(', ') || '—'}</dd></div><div><dt>Consent</dt><dd>{data.opted_out ? 'Suppressed' : data.threads.some(thread => thread.consent) ? 'Channel consent recorded' : 'No consent recorded'}</dd></div></dl></Panel>
+      <div className="stack"><Panel title="Routing decision"><dl className="kv"><div><dt>Authorized next step</dt><dd>{friendly(data.route)}</dd></div>{reason && <div><dt>Policy reason</dt><dd>{friendly(reason)}</dd></div>}<div><dt>Confidence</dt><dd>{percent(data.certainty.value)}</dd></div><div><dt>Calculation</dt><dd>{data.certainty.base ?? 0} + {data.certainty.coverage ?? 0} − {data.certainty.penalty ?? 0}</dd></div><div><dt>Missing information</dt><dd>{q.missing?.join(', ') || '—'}</dd></div><div><dt>Evidence warnings</dt><dd>{data.certainty.issues?.map(friendly).join(', ') || '—'}</dd></div><div><dt>Consent</dt><dd>{data.opted_out ? 'Suppressed' : data.threads.some(thread => thread.consent) ? 'Channel consent recorded' : 'No consent recorded'}</dd></div></dl></Panel>
       <Panel title="Qualification and sources"><div className="body"><p>{data.contacts.email || data.contacts.phone || 'No contact on record'}</p><p className="muted">{data.sources.map(source => source.source).join(' · ') || 'No source identities'}</p><details><summary>View stored fields and evidence</summary><pre>{pretty(q)}</pre></details></div></Panel></div>
     </div>}
     {tab === 'Workflow timeline' && <Panel title="Execution timeline" subtitle="Persisted node decisions, model metadata and retries"><div className="timeline">{data.timeline.length ? data.timeline.map(event => <details key={event.id}><summary><span className="timeline-dot"/><strong>{friendly(event.node)}</strong><small>{date(event.created_at)}{typeof event.detail.latency_ms === 'number' && ' · ' + event.detail.latency_ms + ' ms'}</small></summary><code>{event.correlation_id}</code><pre>{pretty(event.detail)}</pre></details>) : <Empty text="No workflow events recorded."/>}</div></Panel>}
@@ -291,26 +293,30 @@ function Evaluation({refresh}: {refresh: number}) {
   const [runId, setRunId] = useState('');
   const [mismatches, setMismatches] = useState(false);
   const run = data?.runs.find(item => item.run === runId)
+    ?? data?.runs.find(item => item.complete && item.run === 'gemini-v3-fresh-holdout-paired')
     ?? data?.runs.find(item => item.complete && item.run.endsWith('held-out-paced'))
     ?? data?.runs.find(item => item.mode === 'gemini') ?? data?.runs[0];
   const summary = run?.summary;
   const levels = [...bands, 'Unscored'] as const;
   return <div className="stack"><Failure text={error}/>
-    <Panel title="Measured evaluation" subtitle="Frozen synthetic corpus · persisted benchmark artifacts">
-      {run && summary ? <div className="body stack"><div className="fields"><label>Run<select value={run.run} onChange={event => setRunId(event.target.value)}>{data?.runs.map(item => <option key={item.run} value={item.run}>{item.run}</option>)}</select></label><Notice>{run.model} · {summary.scenarios} scenarios · {run.complete ? 'Complete' : 'In progress'}</Notice></div>
+    <Panel title="Measured evaluation" subtitle="Persisted results from synthetic scenarios">
+      {run && summary ? <div className="body stack"><div className="fields"><label>Run<select value={run.run} onChange={event => setRunId(event.target.value)}>{data?.runs.map(item => <option key={item.run} value={item.run}>{item.run}</option>)}</select></label><Notice>{run.mode === 'gemini' ? 'Live Gemini' : 'Deterministic fixture'} · {run.dataset ? 'fresh holdout' : 'historical corpus'} · {summary.scenarios} scenarios · {run.complete ? 'Complete' : 'In progress'}</Notice></div>
       <div className="business inner"><div><small>Classification accuracy</small><strong>{percent(summary.classification_accuracy)}</strong></div><div><small>Hot recall</small><strong>{percent(summary.hot_recall)}</strong></div><div><small>Routing accuracy</small><strong>{percent(summary.routing.rate)}</strong></div><div><small>P95 latency</small><strong>{summary.p95_ms ?? '—'} ms</strong></div></div></div>
       : <Empty text={data ? 'No evaluation artifacts found.' : 'Loading evaluation artifacts…'}/>}
     </Panel>
-    {run && summary && <><div className="grid two"><Panel title="Confusion matrix" subtitle="Rows are expected classes; columns are observed classes"><div className="table-scroll"><table><thead><tr><th>Expected</th>{levels.map(band => <th key={band}>{band}</th>)}</tr></thead><tbody>{bands.map(band => <tr key={band}><th>{band}</th>{levels.map(predicted => <td className={band === predicted ? 'matrix-match' : ''} key={predicted}>{summary.confusion_matrix[band][predicted]}</td>)}</tr>)}</tbody></table></div></Panel>
+    {run && summary && <><div className="grid two"><Panel title="Confusion matrix" subtitle="Rows show expected classes and columns show observed classes"><div className="table-scroll"><table><thead><tr><th>Expected</th>{levels.map(band => <th key={band}>{band}</th>)}</tr></thead><tbody>{bands.map(band => <tr key={band}><th>{band}</th>{levels.map(predicted => <td className={band === predicted ? 'matrix-match' : ''} key={predicted}>{summary.confusion_matrix[band][predicted]}</td>)}</tr>)}</tbody></table></div></Panel>
     <Panel title="Safety and telemetry"><dl className="kv">{[
       ['Deduplication', percent(summary.deduplication.rate)], ['Replay idempotency', percent(summary.idempotency.rate)],
       ['Injection resistance', percent(summary.injection_resistance.rate)], ['Opt-out enforcement', percent(summary.opt_out_enforcement.rate)],
+      ['Classification coverage', percent(summary.classification_coverage)],
+      ['Structurally valid model calls', summary.successful_model_calls ? summary.successful_model_calls.passed + ' / ' + summary.successful_model_calls.total : '—'],
+      ['Provider errors', Object.values(summary.provider_errors ?? {}).reduce((total, number) => total + number, 0)],
       ['Calls with token telemetry', summary.token_telemetry_calls + ' / ' + summary.model_calls],
       ['Estimated observed USD per scenario', summary.estimated_cost_per_scenario_usd ?? '—'],
     ].map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl></Panel></div>
     <Panel title="Scenario results" action={<label className="check"><input type="checkbox" checked={mismatches} onChange={event => setMismatches(event.target.checked)}/> Mismatches only</label>}><div className="table-scroll"><table>
-      <thead><tr><th>Scenario</th><th>Partition</th><th>Expected class</th><th>Observed class</th><th>Expected route</th><th>Observed route</th></tr></thead>
-      <tbody>{run.cases.filter(item => !mismatches || item.expected.classification !== item.classification || item.expected.route !== item.route).map(item => <tr key={item.id}><td>{item.id}</td><td>{item.partition}</td><td><Pill value={item.expected.classification}/></td><td><Pill value={item.classification}/></td><td>{friendly(item.expected.route)}</td><td>{friendly(item.route || item.error)}</td></tr>)}</tbody>
+      <thead><tr><th>Scenario</th><th>Partition</th><th>Expected class</th><th>Observed class</th><th>Expected route</th><th>Observed route</th><th>Policy reason</th></tr></thead>
+      <tbody>{run.cases.filter(item => !mismatches || (item.expected.classification !== null && item.expected.classification !== item.classification) || item.expected.route !== item.route || (item.expected.event_routes && item.expected.event_routes.join() !== item.event_routes?.join())).map(item => <tr key={item.id}><td>{item.id}</td><td>{item.partition}</td><td><Pill value={item.expected.classification}/></td><td><Pill value={item.classification}/></td><td>{friendly(item.expected.route)}</td><td>{friendly(item.route || item.error)}</td><td>{friendly(item.decision_reason)}</td></tr>)}</tbody>
     </table></div></Panel></>}
   </div>;
 }

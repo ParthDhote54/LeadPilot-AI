@@ -10,13 +10,14 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 
 from backend.app.api.main import create_app
+from backend.app.application.ports import Extraction
 from backend.app.application.runtime import Runtime
 from backend.app.core.config import Clock, Settings
-from backend.app.domain.events import LeadEvent, WebsitePayload
+from backend.app.domain.events import LeadEvent, Qualification, WebsitePayload
 from backend.app.infrastructure.db import Action, Audit, Conversation, DeliveryRecord, Lead, Receipt, Review, make_engine, uid
 from backend.app.infrastructure.migrate import upgrade
 from backend.app.integrations.simulation import DeliveryFailure
-from backend.app.integrations.qualification import GeminiProvider
+from backend.app.integrations.qualification import EvidenceQualification, GeminiProvider, OfflineProvider, ground
 from evaluation.scripts.run import drain, payload
 
 NOW = datetime(2026, 12, 17, 10, tzinfo=timezone.utc)
@@ -406,5 +407,86 @@ def test_structured_adapter_repairs_at_most_once_and_requires_grounding():
     adapter.client = SimpleNamespace(invoke=lambda messages: next(responses))
     output = adapter.extract(["I want a website."])
     assert [item["status"] for item in output.attempts] == ["invalid_output", "validated"]
+    assert output.attempts[0]["failure_kind"] == "malformed_or_empty_output"
     assert output.qualification.budget is None and output.qualification.need is None
     assert set(output.issues) == {"ungrounded_budget", "ungrounded_need"}
+
+
+def test_v3_schema_retains_fixed_evidence_keys_and_original_quote():
+    adapter = GeminiProvider.__new__(GeminiProvider)
+    adapter.model, adapter.version = "fixture-gemini", "v3"
+    raw = SimpleNamespace(usage_metadata=None, response_metadata={})
+    parsed = EvidenceQualification(need="a sales portal", service="web", intent="buy",
+                                   evidence={"need": "A SALES portal!", "service": "sales portal", "intent": "We need"})
+    adapter.client = SimpleNamespace(invoke=lambda messages: {"raw": raw, "parsed": parsed})
+    result = adapter.extract(["We need a sales—portal for imports."])
+    assert result.valid and not result.issues
+    assert result.qualification.evidence["need"] == "a sales—portal"
+    assert result.qualification.evidence["service"] == "sales—portal"
+
+
+def test_normalized_grounding_cannot_join_turns_or_change_numbers():
+    q = Qualification(need="replace payment gateway", budget=1200, authority="decision_maker",
+                      evidence={"need": "replace payment gateway", "budget": "USD 1,200",
+                                "authority": "I cannot approve"})
+    checked, issues = ground(q, ["We need to replace", "payment gateway integration. USD -1,200. I cannot approve."])
+    assert checked.need is None and checked.budget is None and checked.authority == "unknown"
+    assert set(issues) == {"ungrounded_need", "ungrounded_budget", "ungrounded_authority"}
+
+
+def test_optional_unsupported_metadata_does_not_block_grounded_booking(runtime):
+    q = OfflineProvider().extract([HOT]).qualification
+    runtime.workflow.model = SimpleNamespace(extract=lambda _: Extraction(q, [], True, ["ungrounded_name"]))
+    with TestClient(create_app(runtime.config, runtime)) as client:
+        receipt = push(client, HOT, 0)
+        drain(runtime)
+        outcome = result(client, receipt)
+        assert outcome["result"]["route"] == "offer_booking"
+        detail = client.get("/api/leads/" + outcome["lead_id"]).json()
+        assert detail["certainty"]["issues"] == ["ungrounded_name"]
+        assert detail["certainty"]["blocking_issues"] == []
+        assert detail["certainty"]["route_reason"] == "grounded_purchase_ready"
+
+
+def test_hot_commercial_score_does_not_authorize_booking_without_funding(runtime):
+    with TestClient(create_app(runtime.config, runtime)) as client:
+        receipt = push(client, "We need a website for membership. This month. I approve.", 0)
+        drain(runtime)
+        outcome = result(client, receipt)["result"]
+        assert outcome["classification"] == "Hot" and outcome["route"] == "clarify"
+        with runtime.sessions() as session:
+            assert session.scalar(select(Action)).template == "clarify"
+
+
+def test_live_adapter_timeout_is_bounded_and_never_authorizes_outreach(runtime):
+    adapter = GeminiProvider.__new__(GeminiProvider)
+    adapter.model, adapter.version = "fixture-gemini", "v3"
+    calls = []
+    def timeout(_):
+        calls.append(True)
+        raise TimeoutError("synthetic adapter timeout")
+    adapter.client = SimpleNamespace(invoke=timeout)
+    runtime.workflow.model = adapter
+    with TestClient(create_app(runtime.config, runtime)) as client:
+        receipt = push(client, HOT, 0)
+        drain(runtime)
+        assert result(client, receipt)["result"]["route"] == "review"
+        assert len(calls) == 2 and not read_count(runtime, Action)
+
+
+def test_delivery_retry_exhaustion_and_operator_recovery(runtime):
+    runtime.config.max_attempts = 2
+    runtime.faults.arm("delivery_transient", 2)
+    with TestClient(create_app(runtime.config, runtime)) as client:
+        push(client, WARM, 0)
+        drain(runtime)
+        runtime.clock.advance(1)
+        drain(runtime)
+        action, = client.get("/api/queue").json()["actions"]
+        assert action["status"] == "dead" and action["attempts"] == 2
+        assert not read_count(runtime, DeliveryRecord)
+        assert client.post(f"/api/queue/action/{action['id']}/retry").status_code == 200
+        drain(runtime)
+        assert read_count(runtime, DeliveryRecord) == 1
+        with runtime.sessions() as session:
+            assert session.scalar(select(Audit).where(Audit.node == "operator_retry")) is not None

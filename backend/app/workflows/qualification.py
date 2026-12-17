@@ -22,6 +22,7 @@ class WorkflowState(TypedDict, total=False):
     missing: list[str]
     questions: list[str]
     route: str
+    route_reason: str
     timeline: list[dict]
 
 
@@ -76,12 +77,14 @@ def build_graph(model, faults, threshold, callbacks):
         extraction = state.get("extraction") or Extraction(Qualification(), [], False, [])
         if context.get("fixed_route"):
             route = context["fixed_route"]
+            reason = context["fixed_reason"]
         else:
-            route = choose_route(guard=state["guard"], conflict=context["conflict"], valid=extraction.valid,
+            route, reason = choose_route(guard=state["guard"], conflict=context["conflict"], valid=extraction.valid,
                                  q=extraction.qualification, result=state["result"], certainty=state["certainty"],
                                  threshold=threshold, consent=context["consent"], timed_out=False,
                                  already_clarified=context["already_clarified"])
-        return {"route": route, "_detail": {"route": route, "confidence": state["certainty"], "policy": context}}
+        return {"route": route, "route_reason": reason,
+                "_detail": {"route": route, "reason": reason, "confidence": state["certainty"], "policy": context}}
 
     node("safety_and_consent", guard)
     node("structured_extraction", qualify)

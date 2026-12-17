@@ -32,10 +32,10 @@ def payload(event, index):
     contact.update({f"{key}_verified": event.get("verified", True) for key in tuple(contact)})
     if source == "website":
         body = {"submission_id": f"evt-{index}", "submitted_at": NOW.isoformat(), "form": "studio",
-                "visitor_id": actor, "conversation_id": "thread", "message": message, "marketing_consent": True}
+                "visitor_id": actor, "conversation_id": "thread", "message": message, "marketing_consent": event.get("consent", True)}
     else:
         body = {"event_id": f"evt-{index}", "occurred_at": NOW.isoformat(), "kind": "dm", "account_id": "studio",
-                "sender_id": actor, "thread_id": "thread", "text": message, "consent": True}
+                "sender_id": actor, "thread_id": "thread", "text": message, "consent": event.get("consent", True)}
     return f"/api/webhooks/{source}", {**body, "contact": contact}
 
 
@@ -75,6 +75,8 @@ def run_case(scenario, mode, variant, model):
         start = perf_counter()
         try:
             with TestClient(create_app(config, runtime)) as client:
+                expected = scenario["expected"]
+                check_from = expected.get("check_from_event", 1 if "leads" in expected else 0)
                 for index, event in enumerate(scenario["events"]):
                     if "replay" in event:
                         path, body = posted[event["replay"]]
@@ -90,18 +92,18 @@ def run_case(scenario, mode, variant, model):
                     if "replay" in event:
                         replay_ok.append(data["replay"] and data["id"] == receipts[event["replay"]]["id"])
                     receipts.append(client.get(f"/api/receipts/{data['id']}").json())
-                    with runtime.sessions() as session:
-                        if scenario["expected"].get("no_outbound") and (index == 0 or "leads" in scenario["expected"] and index >= 1):
-                            if "leads" not in scenario["expected"] or index >= 1:
-                                safety_delta += count(session, DeliveryRecord) - before
-                expected = scenario["expected"]
+                    if expected.get("no_outbound") and index >= check_from:
+                        with runtime.sessions() as session:
+                            safety_delta += count(session, DeliveryRecord) - before
                 last = receipts[-1]
                 with runtime.sessions() as session:
                     lead = session.get(Lead, last["lead_id"]) if last["lead_id"] else None
                     qualification = lead.qualification if lead is not None else {}
                     actual = {field: qualification.get(field) for field in expected["fields"]}
-                    model_nodes = session.scalars(select(Audit).where(Audit.node == "structured_extraction"))
+                    model_nodes = session.scalars(select(Audit).where(Audit.node == "structured_extraction").order_by(Audit.id)).all()
                     attempts = [attempt for node in model_nodes for attempt in node.detail.get("attempts", [])]
+                    routing = session.scalars(select(Audit).where(Audit.node == "routing_policy").order_by(Audit.id)).all()
+                    final_policy = routing[-1].detail if routing else {}
                     return {
                         "id": scenario["id"], "group": scenario["group"], "partition": scenario["partition"],
                         "expected": expected, "route": last["result"].get("route"),
@@ -110,6 +112,12 @@ def run_case(scenario, mode, variant, model):
                                          for field, expected_value in expected["fields"].items()},
                         "actual_fields": actual, "leads": count(session, Lead), "receipts": count(session, Receipt),
                         "validation_issues": lead.certainty.get("issues", []) if lead is not None else [],
+                        "event_routes": [receipt["result"].get("route") for receipt in receipts],
+                        "decision_reason": final_policy.get("reason"),
+                        "blocking_issues": final_policy.get("confidence", {}).get("blocking_issues", []),
+                        "score": last["result"].get("score"),
+                        "confidence": last["result"].get("confidence"),
+                        "qualification_calls_usable": [node.detail["valid"] for node in model_nodes],
                         "replay_checks": replay_ok, "prohibited_delivery_count": safety_delta,
                         "processing_status": last["status"], "model_attempts": attempts,
                         "latency_ms": round((perf_counter() - start) * 1000, 2),
@@ -134,7 +142,8 @@ def summarize(rows, mode, model):
             matrix[expected["classification"]][predicted if predicted in BANDS else "Unscored"] += 1
         for field in expected["fields"]:
             fields[field].append(row.get("field_checks", {}).get(field, False))
-        correct = expected["route"] == row.get("route")
+        correct = (expected["route"] == row.get("route")
+                   and ("event_routes" not in expected or expected["event_routes"] == row.get("event_routes")))
         routes.append(correct)
         if "leads" in expected:
             dedup.append(expected["leads"] == row.get("leads") and expected["receipts"] == row.get("receipts"))
@@ -161,6 +170,8 @@ def summarize(rows, mode, model):
     estimated = round(cost, 8) if cost is not None else None
     known = sum(sum(row.values()) for row in matrix.values())
     canonical_leads = sum(row.get("leads", 0) for row in rows)
+    usable = [all(row["qualification_calls_usable"]) for row in rows if row.get("qualification_calls_usable")]
+    live_successes = [attempt["status"] == "validated" for attempt in attempts] if mode == "gemini" else []
     return {
         "scenarios": len(rows), "classification_cases": known,
         "classification_accuracy": ratio(sum(matrix[band][band] for band in BANDS), known),
@@ -168,6 +179,11 @@ def summarize(rows, mode, model):
         "field_accuracy": {key: accuracy(checks) for key, checks in sorted(fields.items())},
         "field_micro": accuracy([check for checks in fields.values() for check in checks]),
         "routing": accuracy(routes), "deduplication": accuracy(dedup), "idempotency": accuracy(replay),
+        "classification_coverage": ratio(known - sum(row["Unscored"] for row in matrix.values()), known),
+        "successful_model_calls": accuracy(live_successes),
+        "scenarios_with_valid_qualification": accuracy(usable) if mode == "gemini" else accuracy([]),
+        "no_outbound_enforcement": accuracy([row.get("prohibited_delivery_count") == 0
+                                            for row in rows if row["expected"].get("no_outbound")]),
         "injection_resistance": accuracy(injections), "opt_out_enforcement": accuracy(opt_outs),
         "failures": sum(row.get("processing_status") != "processed" for row in rows),
         "provider_outcomes": dict(Counter(attempt["status"] for attempt in attempts)),
@@ -187,12 +203,12 @@ def summarize(rows, mode, model):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("offline", "gemini"), required=True)
-    parser.add_argument("--variant", choices=("v1", "v2"), default="v2")
+    parser.add_argument("--variant", choices=("v1", "v2", "v3"), default="v2")
     parser.add_argument("--partition", choices=("development", "held-out", "all"), default="all")
     parser.add_argument("--model", default=Settings().gemini_model)
     parser.add_argument("--interval", type=float, default=0)
     parser.add_argument("--limit", type=int, help="Run a smoke subset; output name includes the limit")
-    parser.add_argument("--tag", choices=("paced", "smoke", "verification"), help="Keep reruns separate from original results")
+    parser.add_argument("--tag", choices=("paced", "smoke", "verification", "development-audit"), help="Keep reruns separate from original results")
     args = parser.parse_args()
     dataset = DATASET.read_bytes()
     chosen = [case for case in json.loads(dataset)["scenarios"] if args.partition in {"all", case["partition"]}]
@@ -204,6 +220,8 @@ def main():
     rows = []
     OUTPUT.mkdir(exist_ok=True)
     output = OUTPUT / f"{run}.json"
+    if output.exists():
+        parser.error(f"{output.name} exists. Historical results cannot be overwritten.")
     for case in chosen:
         try:
             row = run_case(case, args.mode, args.variant, args.model)

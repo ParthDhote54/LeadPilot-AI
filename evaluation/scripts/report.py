@@ -15,17 +15,17 @@ def number(value):
     return "—" if value is None else str(value)
 
 
-def record_reliability(items):
+def record_reliability(items, filename="reliability.json"):
     suites = []
-    for name, filename in items:
-        xml = ElementTree.parse(filename)
+    for name, junit in items:
+        xml = ElementTree.parse(junit)
         cases = []
         for case in xml.findall(".//testcase"):
             status = next((tag for tag in ("failure", "error", "skipped") if case.find(tag) is not None), "passed")
             cases.append({"test": case.get("name"), "status": status, "seconds": float(case.get("time", "0"))})
         suites.append({"database": name, "cases": cases, "passed": sum(row["status"] == "passed" for row in cases),
                        "total": len(cases)})
-    (OUTPUT / "reliability.json").write_text(json.dumps({"suites": suites}, indent=2) + "\n", encoding="utf-8")
+    (OUTPUT / filename).write_text(json.dumps({"suites": suites}, indent=2) + "\n", encoding="utf-8")
 
 
 def report():

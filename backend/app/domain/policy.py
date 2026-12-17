@@ -8,6 +8,7 @@ QUESTIONS = {
     "timeline": "When are you hoping to start?",
     "authority": "Who will approve the project?",
 }
+OPTIONAL_EVIDENCE_ISSUES = {"ungrounded_company", "ungrounded_location", "ungrounded_name"}
 
 TRANSITIONS = {
     "New": {"Qualifying", "Handed Over"},
@@ -67,28 +68,40 @@ def confidence(q, valid, issues):
     known = sum(bool(q.evidence.get(key)) for key in keys)
     base = .40 if valid else .10
     coverage = .12 * known
-    penalty = min(.60, .15 * len(issues))
+    blocking = [issue for issue in issues if issue not in OPTIONAL_EVIDENCE_ISSUES]
+    penalty = min(.60, .15 * len(blocking))
     return {"value": round(max(0, min(1, base + coverage - penalty)), 2),
             "base": base, "coverage": round(coverage, 2), "penalty": round(penalty, 2),
-            "grounded_signals": known, "issues": issues}
+            "grounded_signals": known, "issues": issues, "blocking_issues": blocking}
 
 
 def choose_route(*, guard, conflict, valid, q, result, certainty, threshold, consent, timed_out, already_clarified):
     if guard == "opt_out":
-        return "suppress"
-    if guard or conflict or not valid or q.sensitive or certainty["issues"]:
-        return "review"
-    if result["classification"] == "Hot" and certainty["value"] < threshold:
-        return "review"
+        return "suppress", "consent_withdrawn"
+    if guard or q.sensitive:
+        return "review", guard or "sensitive_content"
+    if conflict:
+        return "review", "identity_conflict"
+    if not valid:
+        return "review", "qualification_unavailable"
+    if certainty["blocking_issues"]:
+        return "review", "unsupported_or_conflicting_evidence"
+    band = result["classification"]
     if not consent:
-        return "review" if result["classification"] != "Cold" else "park"
+        return ("review" if band != "Cold" else "park"), "channel_consent_required"
     if q.intent in {"support", "unrelated"}:
-        return "park"
+        return "park", "non_sales_intent"
     if timed_out:
-        return "review" if result["classification"] != "Cold" else "park"
-    if missing(q) and not already_clarified and (q.need or q.intent == "buy") and result["classification"] != "Hot":
-        return "clarify"
-    if certainty["value"] < threshold:
-        return "review" if result["classification"] != "Cold" or q.intent == "buy" else "park"
-    return {"Hot": "offer_booking", "Warm": "follow_up", "Cold": "park"}[result["classification"]]
+        return ("review" if band != "Cold" else "park"), "clarification_timed_out"
+    grounded_scope = q.need is not None and q.service in {"web", "automation", "crm", "analytics"}
+    confident = certainty["value"] >= threshold
+    if band == "Hot" and grounded_scope and q.intent == "buy" and confident and q.budget_state in {"approved", "tentative"}:
+        return "offer_booking", "grounded_purchase_ready"
+    if band == "Warm" and grounded_scope and q.intent in {"buy", "research"} and confident:
+        return "follow_up", "grounded_need_for_follow_up"
+    if missing(q) and not already_clarified and q.intent == "buy":
+        return "clarify", "missing_purchase_information"
+    if band != "Cold" or q.intent == "buy":
+        return "review", "commercial_action_not_substantiated"
+    return "park", "no_actionable_purchase_signal"
 

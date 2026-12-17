@@ -25,7 +25,7 @@ export interface Lead {
   contacts: {email?: string; phone?: string};
   qualification: Json & {need?: string; company?: string; service?: string; missing?: string[]};
   scoring: {total?: number; classification?: Band; reason?: string; points?: Record<string, number>; evidence?: Record<string, string>};
-  certainty: {value?: number; base?: number; coverage?: number; penalty?: number; issues?: string[]};
+  certainty: {value?: number; base?: number; coverage?: number; penalty?: number; issues?: string[]; route_reason?: string};
   opted_out: boolean; created_at: string; updated_at: string;
 }
 export interface Detail extends Lead {
@@ -48,13 +48,14 @@ export interface Review { id: string; lead_id: string; owner: string | null; rea
 export interface Queue {actions: {id: string; template: string; status: string; error: string | null; attempts: number; available_at: string}[]; receipts: Receipt[]}
 export interface Quality {passed: number; total: number; rate: number | null}
 export interface EvalRun {
-  run: string; model: string; mode: string; prompt: string | null; complete: boolean; partition: string;
+  run: string; model: string; mode: string; prompt: string | null; complete: boolean; partition: string; dataset?: string;
   summary: {
     scenarios: number; classification_accuracy: number | null; hot_recall: number | null; p50_ms: number | null; p95_ms: number | null;
     model_calls: number; token_telemetry_calls: number; estimated_cost_per_scenario_usd: number | null;
+    classification_coverage?: number | null; successful_model_calls?: Quality; provider_errors?: Record<string, number>;
     routing: Quality; deduplication: Quality; idempotency: Quality; injection_resistance: Quality; opt_out_enforcement: Quality;
     confusion_matrix: Record<Band, Record<Band | 'Unscored', number>>;
   };
-  cases: {id: string; partition: string; classification: Band | null; route: string | null; error?: string;
-          expected: {classification: Band | null; route: string}}[];
+  cases: {id: string; partition: string; classification: Band | null; route: string | null; error?: string; decision_reason?: string;
+          event_routes?: string[]; expected: {classification: Band | null; route: string; event_routes?: string[]}}[];
 }
