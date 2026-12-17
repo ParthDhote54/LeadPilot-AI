@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     database_url: str = "sqlite:///./leadpilot.db"
     model_mode: Literal["auto", "gemini", "offline"] = "auto"
-    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_model: str = "gemini-3.1-flash-lite"
     prompt_version: Literal["v1", "v2"] = "v2"
     model_timeout: float = Field(15, gt=0, le=45)
     review_threshold: float = Field(.70, ge=0, le=1)

@@ -12,7 +12,7 @@ QUESTIONS = {
 TRANSITIONS = {
     "New": {"Qualifying", "Handed Over"},
     "Qualifying": {"Scored", "Handed Over"},
-    "Scored": {"Awaiting Clarification", "Handed Over", "Follow-up Sent", "Booking Pending", "Parked"},
+    "Scored": {"Qualifying", "Awaiting Clarification", "Handed Over", "Follow-up Sent", "Booking Pending", "Parked"},
     "Awaiting Clarification": {"Qualifying", "Scored", "Handed Over"},
     "Follow-up Sent": {"Qualifying", "Handed Over", "Closed"},
     "Booking Pending": {"Qualifying", "Booked", "Handed Over", "Parked"},

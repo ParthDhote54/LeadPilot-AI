@@ -4,6 +4,7 @@
 .venv/
 .uv-cache/
 .uv-python/
+.npm-cache/
 __pycache__/
 .pytest_cache/
 *.pyc
