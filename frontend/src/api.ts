@@ -1,20 +1,24 @@
 let operatorKey = '';
+const apiOrigin = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
 
 export function setOperatorKey(key: string) {
   operatorKey = key;
 }
 
 export async function api<T>(path: string, data?: unknown, method = 'POST'): Promise<T> {
-  const response = await fetch('/api' + path, {
+  const response = await fetch(apiOrigin + '/api' + path, {
     method: data === undefined ? 'GET' : method,
     headers: {
       ...(operatorKey ? { 'X-Operator-Key': operatorKey } : {}),
       ...(data === undefined ? {} : { 'Content-Type': 'application/json' }),
     },
     body: data === undefined ? undefined : JSON.stringify(data),
+    signal: AbortSignal.timeout(75_000),
   });
+  const isJson = response.headers.get('content-type')?.includes('application/json');
+  if (!isJson) throw new Error('The API is unavailable or waking up. Wait a moment, then refresh the workspace.');
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.message ?? 'Request failed');
+  if (!response.ok) throw new Error(result.error?.message ?? 'Request failed. Refresh and try again.');
   return result as T;
 }
 
@@ -41,7 +45,7 @@ export interface Metrics {
   reviews: number; events: number; processed: number; sent: number; outbox_attention: number;
   deduplicated_events: number; average_speed_to_lead_seconds: number | null; sla_violation_24h: number;
   hot_lead_share: number | null; replays_prevented: number; estimated_model_cost_usd: number | null;
-  model: string; faults_enabled: boolean; simulator_enabled: boolean; clock: string;
+  model: string; faults_enabled: boolean; simulator_enabled: boolean; clock: string; public_demo?: boolean;
 }
 export interface Receipt {id: string; event_id: string; status: string; attempts: number; lead_id: string | null; result: Json; replay?: boolean}
 export interface Review { id: string; lead_id: string; owner: string | null; reason: string; state: string; created_at: string }

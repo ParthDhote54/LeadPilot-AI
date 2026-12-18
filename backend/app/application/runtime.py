@@ -23,7 +23,7 @@ class Runtime:
             env_file = dotenv_values(".env")
             key = env_file.get("GEMINI_API_KEY") or env_file.get("GOOGLE_API_KEY")
         if model is None:
-            if config.environment == "production" and (config.model_mode == "offline" or not key):
+            if config.environment == "production" and not config.public_demo and (config.model_mode == "offline" or not key):
                 raise ValueError("Production requires a configured Gemini provider")
             if config.model_mode == "gemini" and not key:
                 raise ValueError("Gemini mode requires GEMINI_API_KEY")

@@ -5,10 +5,12 @@ import hmac
 import json
 import logging
 from pathlib import Path
+from time import monotonic
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.middleware.cors import CORSMiddleware
 from pydantic import Field
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -60,6 +62,27 @@ class BodyLimit:
         return await self.app(scope, replay, send)
 
 
+class PublicRequestLimit:
+    """Bound aggregate demo traffic on the single hosted API process."""
+
+    def __init__(self, app):
+        self.app = app
+        self.started = monotonic()
+        self.count = 0
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"] != "/api/health":
+            now = monotonic()
+            if now - self.started >= 60:
+                self.started, self.count = now, 0
+            if self.count >= 900:
+                response = error("rate_limited", "The public demo is busy. Try again shortly.", 429,
+                                 {"Retry-After": str(max(1, int(60 - (now - self.started))))})
+                return await response(scope, receive, send)
+            self.count += 1
+        return await self.app(scope, receive, send)
+
+
 class FaultRequest(StrictModel):
     name: str
     count: int = Field(1, ge=1, le=10)
@@ -100,7 +123,7 @@ def create_app(config=None, runtime=None):
                 worked = False
             if not worked:
                 try:
-                    await asyncio.wait_for(stop.wait(), timeout=0.6)
+                    await asyncio.wait_for(stop.wait(), timeout=config.worker_idle_seconds)
                 except TimeoutError:
                     pass
 
@@ -121,6 +144,12 @@ def create_app(config=None, runtime=None):
                   openapi_url=None if config.environment == "production" else "/api/openapi.json",
                   redoc_url=None)
     app.add_middleware(BodyLimit)
+    if config.public_demo:
+        app.add_middleware(PublicRequestLimit)
+    if config.allowed_origin:
+        app.add_middleware(CORSMiddleware, allow_origins=[config.allowed_origin],
+                           allow_methods=["GET", "POST", "PATCH"],
+                           allow_headers=["Content-Type", "X-Operator-Key"])
     app.state.runtime = runtime
 
     def check(supplied, expected):
@@ -130,6 +159,14 @@ def create_app(config=None, runtime=None):
 
     def operator(x_operator_key: str | None = Header(default=None)):
         check(x_operator_key, config.operator_key)
+
+    def viewer(x_operator_key: str | None = Header(default=None)):
+        if not config.public_demo:
+            check(x_operator_key, config.operator_key)
+
+    @app.get("/api/operator/session", dependencies=[Depends(operator)])
+    def operator_session():
+        return {"authorized": True}
 
     def ingress_auth(x_webhook_key: str | None = Header(default=None)):
         check(x_webhook_key, config.ingress_key)
@@ -195,7 +232,7 @@ def create_app(config=None, runtime=None):
                 raise HTTPException(404, "Receipt not found")
             return receipt_view(row)
 
-    @app.get("/api/metrics", dependencies=[Depends(operator)])
+    @app.get("/api/metrics", dependencies=[Depends(viewer)])
     def metrics():
         now = runtime.clock.now()
         with runtime.sessions() as session:
@@ -231,9 +268,10 @@ def create_app(config=None, runtime=None):
                                             for lead in leads if lead.route in {"clarify", "follow_up", "offer_booking"}),
                     "model": runtime.model_name, "data_mode": "simulation",
                     "faults_enabled": runtime.faults.enabled, "simulator_enabled": config.environment != "production",
+                    "public_demo": config.public_demo,
                     "clock": now}
 
-    @app.get("/api/leads", dependencies=[Depends(operator)])
+    @app.get("/api/leads", dependencies=[Depends(viewer)])
     def list_leads(q: str = Query(default="", max_length=120), limit: int = Query(default=100, ge=1, le=250)):
         with runtime.sessions() as session:
             rows = session.scalars(select(Lead).order_by(Lead.updated_at.desc()))
@@ -249,7 +287,7 @@ def create_app(config=None, runtime=None):
                         break
             return result
 
-    @app.get("/api/leads/{lead_id}", dependencies=[Depends(operator)])
+    @app.get("/api/leads/{lead_id}", dependencies=[Depends(viewer)])
     def detail(lead_id: str):
         with runtime.sessions() as session:
             lead = session.get(Lead, lead_id)
@@ -267,7 +305,7 @@ def create_app(config=None, runtime=None):
                                  "body": delivered.body if (delivered := session.get(DeliveryRecord, row.idempotency_key)) else None}
                                 for row in actions]}
 
-    @app.post("/api/what-if", dependencies=[Depends(operator)])
+    @app.post("/api/what-if", dependencies=[Depends(viewer)])
     def what_if(qualification: Qualification):
         return score(qualification)
 
@@ -290,7 +328,7 @@ def create_app(config=None, runtime=None):
                 SqlAudit(session, now).record(uid(), "operator_close", {"status": lead.status}, lead.id)
             return {"status": lead.status}
 
-    @app.get("/api/reviews", dependencies=[Depends(operator)])
+    @app.get("/api/reviews", dependencies=[Depends(viewer)])
     def list_reviews():
         with runtime.sessions() as session:
             return [objects(row, "id", "lead_id", "reason", "state", "owner", "created_at", "accepted_at")
@@ -326,7 +364,7 @@ def create_app(config=None, runtime=None):
             lead.updated_at = now
             return {"id": item.id, "state": item.state, "owner": item.owner}
 
-    @app.get("/api/review-feedback", dependencies=[Depends(operator)])
+    @app.get("/api/review-feedback", dependencies=[Depends(viewer)])
     def feedback():
         with runtime.sessions() as session:
             rows = session.scalars(select(Audit).where(Audit.node == "review_feedback").order_by(Audit.id))
@@ -334,7 +372,7 @@ def create_app(config=None, runtime=None):
                 {key: value for key, value in row.detail.items() if key not in {"owner", "note", "review_id"}}
                 for row in rows if row.detail.get("reviewed_classification") or row.detail.get("correction")]}
 
-    @app.get("/api/queue", dependencies=[Depends(operator)])
+    @app.get("/api/queue", dependencies=[Depends(viewer)])
     def queue():
         with runtime.sessions() as session:
             actions = session.scalars(select(Action).where(Action.status.in_(("pending", "dispatching", "retry", "dead", "uncertain", "suppressed", "cancelled", "cancel_requested")))
@@ -386,7 +424,7 @@ def create_app(config=None, runtime=None):
         lab_access()
         return {"clock": runtime.clock.advance(change.hours)}
 
-    @app.get("/api/evaluation", dependencies=[Depends(operator)])
+    @app.get("/api/evaluation", dependencies=[Depends(viewer)])
     def evaluation():
         results = []
         for path in sorted((ROOT / "evaluation" / "results").glob("*.json")):

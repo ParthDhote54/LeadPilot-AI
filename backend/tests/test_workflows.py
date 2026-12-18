@@ -75,6 +75,28 @@ def read_count(runtime, model):
         return session.scalar(select(func.count()).select_from(model))
 
 
+def test_public_demo_allows_reads_and_requires_keys_for_writes(runtime):
+    origin = "https://leadpilot.example.com"
+    settings = Settings(environment="production", database_url="postgresql://unused/leadpilot",
+                        model_mode="offline", public_demo=True, allowed_origin=origin, worker_enabled=False,
+                        operator_key="o" * 32, ingress_key="i" * 32)
+    runtime.faults.enabled = False
+    with TestClient(create_app(settings, runtime)) as client:
+        metrics = client.get("/api/metrics", headers={"Origin": origin})
+        assert metrics.status_code == 200
+        assert metrics.json()["public_demo"]
+        assert metrics.json()["model"] == "offline-rules"
+        assert metrics.headers["access-control-allow-origin"] == origin
+        assert "access-control-allow-origin" not in client.get("/api/leads", headers={"Origin": origin + ".invalid"}).headers
+        assert client.get("/api/reviews").status_code == 200
+        assert client.get("/api/queue").status_code == 200
+        assert client.patch("/api/reviews/demo", json={"accepted": True}).status_code == 401
+        assert client.post("/api/queue/action/demo/retry", json={}).status_code == 401
+        path, body = site(HOT, 91)
+        assert client.post(path, json=body).status_code == 401
+        assert client.post("/api/lab/fault", json={"name": "lost_ack"}, headers={"X-Operator-Key": "o" * 32}).status_code == 404
+
+
 def test_hot_booking_and_replay(runtime):
     with TestClient(create_app(runtime.config, runtime)) as client:
         initial = push(client, HOT, 0)

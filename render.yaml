@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: leadpilot-ai-api
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: sh scripts/start_render.sh
+    healthCheckPath: /api/health
+    autoDeployTrigger: off
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.2"
+      - key: LEADPILOT_ENVIRONMENT
+        value: production
+      - key: LEADPILOT_PUBLIC_DEMO
+        value: "true"
+      - key: LEADPILOT_MODEL_MODE
+        value: offline
+      - key: LEADPILOT_ALLOWED_ORIGIN
+        sync: false
+      - key: LEADPILOT_DATABASE_URL
+        sync: false
+      - key: LEADPILOT_DIRECT_DSN
+        sync: false
+      - key: LEADPILOT_INGRESS_KEY
+        generateValue: true
+      - key: LEADPILOT_OPERATOR_KEY
+        generateValue: true
+      - key: LEADPILOT_WORKER_IDLE_SECONDS
+        value: "5"

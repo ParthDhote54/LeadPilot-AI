@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from threading import Lock
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -28,9 +29,20 @@ class Settings(BaseSettings):
     fault_injection: bool = False
     worker_enabled: bool = True
     trace_enabled: bool = False
+    public_demo: bool = False
+    allowed_origin: str = ""
+    worker_idle_seconds: float = Field(.6, ge=.2, le=30)
 
     @model_validator(mode="after")
     def production_guards(self):
+        if self.allowed_origin:
+            origin = urlsplit(self.allowed_origin)
+            if (origin.scheme != "https" or not origin.hostname or origin.username is not None
+                    or origin.path or origin.query or origin.fragment or "*" in origin.netloc):
+                raise ValueError("The frontend origin must be a single HTTPS origin")
+        if self.public_demo and (self.environment != "production" or self.model_mode != "offline"
+                                 or not self.allowed_origin or self.trace_enabled):
+            raise ValueError("Public demo requires production, offline extraction, an HTTPS origin and disabled tracing")
         if self.environment == "production":
             secrets = [self.ingress_key.get_secret_value(), self.operator_key.get_secret_value()]
             if min(map(len, secrets)) < 32 or secrets[0] == secrets[1]:

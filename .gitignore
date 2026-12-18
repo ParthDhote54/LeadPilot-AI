@@ -5,6 +5,7 @@
 .uv-cache/
 .uv-python/
 .npm-cache/
+.wrangler/
 __pycache__/
 .pytest_cache/
 *.pyc
