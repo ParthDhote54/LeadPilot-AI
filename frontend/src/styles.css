@@ -33,6 +33,7 @@ code,pre{font-family:'Cascadia Code',Consolas,monospace}
 .breadcrumbs strong{color:var(--ink);font-weight:700}
 .connection{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .connection .offline{background:#c64a4a}
+.connection .snapshot{background:#ac740a}
 main{max-width:1510px;margin:auto;padding:27px clamp(16px,3vw,38px) 38px;display:grid;gap:20px}
 footer{max-width:1510px;margin:auto;padding:0 clamp(16px,3vw,38px) 22px;display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}
 .primary,.secondary,.ghost,.icon-button,.chip{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;border:1px solid transparent;border-radius:8px;white-space:nowrap;font-size:12px;font-weight:700}

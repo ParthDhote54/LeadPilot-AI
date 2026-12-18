@@ -1,11 +1,18 @@
 let operatorKey = '';
 const apiOrigin = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
+const recordingFallback = Boolean(apiOrigin) && import.meta.env.VITE_RECORDING_SNAPSHOT === 'true';
+
+class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
 
 export function setOperatorKey(key: string) {
   operatorKey = key;
 }
 
-export async function api<T>(path: string, data?: unknown, method = 'POST'): Promise<T> {
+async function request<T>(path: string, timeout: number, data?: unknown, method = 'POST'): Promise<T> {
   const response = await fetch(apiOrigin + '/api' + path, {
     method: data === undefined ? 'GET' : method,
     headers: {
@@ -13,13 +20,53 @@ export async function api<T>(path: string, data?: unknown, method = 'POST'): Pro
       ...(data === undefined ? {} : { 'Content-Type': 'application/json' }),
     },
     body: data === undefined ? undefined : JSON.stringify(data),
-    signal: AbortSignal.timeout(75_000),
+    signal: AbortSignal.timeout(timeout),
   });
   const isJson = response.headers.get('content-type')?.includes('application/json');
-  if (!isJson) throw new Error('The API is unavailable or waking up. Wait a moment, then refresh the workspace.');
+  if (!isJson) throw new ApiError('The API is unavailable or waking up. Wait a moment, then refresh the workspace.', response.status);
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.message ?? 'Request failed. Refresh and try again.');
+  if (!response.ok) throw new ApiError(result.error?.message ?? 'Request failed. Refresh and try again.', response.status);
   return result as T;
+}
+
+export function api<T>(path: string, data?: unknown, method = 'POST') {
+  return request<T>(path, 75_000, data, method);
+}
+
+type RecordingSnapshot = { captured_at: string; responses: Record<string, unknown> };
+let snapshotRequest: Promise<RecordingSnapshot | undefined> | undefined;
+
+function loadRecordingSnapshot() {
+  snapshotRequest ??= fetch('/recording-snapshot.json', {signal: AbortSignal.timeout(5_000)})
+    .then(async response => response.ok && response.headers.get('content-type')?.includes('application/json')
+      ? await response.json() as RecordingSnapshot : undefined)
+    .catch(() => undefined)
+    .then(snapshot => {
+      if (!snapshot) snapshotRequest = undefined;
+      return snapshot;
+    });
+  return snapshotRequest;
+}
+
+export async function readApi<T>(path: string): Promise<{ data: T; snapshotAt?: string }> {
+  const anonymousPublicRead = recordingFallback && !operatorKey;
+  try {
+    return {data: await request<T>(path, anonymousPublicRead ? 5_000 : 75_000)};
+  } catch (failure) {
+    if (!anonymousPublicRead || (failure instanceof ApiError && failure.status < 500)) throw failure;
+    const [endpoint, query] = path.split('?');
+    const snapshot = await loadRecordingSnapshot();
+    let data = snapshot?.responses[endpoint];
+    if (data === undefined) throw failure;
+    if (endpoint === '/leads') {
+      const search = new URLSearchParams(query).get('q')?.toLowerCase() ?? '';
+      data = (data as Lead[]).filter(lead => [
+        lead.id, lead.status, lead.route, lead.contacts.email, lead.qualification.company,
+        lead.qualification.need, lead.scoring.classification,
+      ].some(value => value?.toLowerCase().includes(search)));
+    }
+    return {data: data as T, snapshotAt: snapshot?.captured_at};
+  }
 }
 
 export type Band = 'Hot' | 'Warm' | 'Cold';

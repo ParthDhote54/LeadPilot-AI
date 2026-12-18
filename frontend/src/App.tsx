@@ -4,7 +4,7 @@ import {
   ClipboardCheck, FlaskConical, GitBranch, Inbox, LayoutDashboard, Menu, Plus,
   Radio, RefreshCw, Search, Send, Settings2, ShieldCheck, UsersRound, Workflow, X, Zap,
 } from 'lucide-react';
-import { api, Band, Detail, EvalRun, Json, Lead, Metrics, Queue, Receipt, Review, setOperatorKey } from './api';
+import { api, Band, Detail, EvalRun, Json, Lead, Metrics, Queue, readApi, Receipt, Review, setOperatorKey } from './api';
 import { leadLink, leadTabs, LeadTab, pages, useNavigation, View } from './navigation';
 
 const views = Object.keys(pages) as View[];
@@ -22,22 +22,28 @@ const sample = 'We need a website to streamline member registration. Approved bu
 function useData<T>(path: string | null, refresh: number, interval = 0) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState('');
+  const [snapshotAt, setSnapshotAt] = useState<string>();
   useEffect(() => {
     if (!path) return;
     let active = true;
+    let running = false;
     async function read() {
+      if (running) return;
+      running = true;
       try {
-        const result = await api<T>(path!);
-        if (active) { setData(result); setError(''); }
+        const result = await readApi<T>(path!);
+        if (active) { setData(result.data); setError(''); setSnapshotAt(result.snapshotAt); }
       } catch (failure) {
         if (active) setError((failure as Error).message);
+      } finally {
+        running = false;
       }
     }
     void read();
     const timer = interval ? setInterval(read, interval) : undefined;
     return () => { active = false; clearInterval(timer); };
   }, [path, refresh, interval]);
-  return { data, error };
+  return { data, error, snapshotAt };
 }
 
 function Pill({value}: {value?: string | null}) {
@@ -51,6 +57,9 @@ function Panel({title, subtitle, children, action}: {title?: string; subtitle?: 
 function Notice({children}: {children: ReactNode}) { return <div className="notice">{children}</div>; }
 function Failure({text}: {text?: string}) { return text ? <div role="alert" className="error">{text}</div> : null; }
 function Empty({text}: {text: string}) { return <div className="empty">{text}</div>; }
+function SnapshotNote({capturedAt}: {capturedAt: string}) {
+  return <Notice>Recording snapshot · Read-only synthetic data captured {date(capturedAt)}. Refresh to retry the live API.</Notice>;
+}
 
 function LeadsTable({leads, open}: {leads: Lead[]; open: (lead: string) => void}) {
   if (!leads.length) return <Empty text="No leads match this view." />;
@@ -118,7 +127,7 @@ function Overview({metrics, leads, go, open}: {metrics?: Metrics; leads: Lead[];
 }
 
 function LeadDetail({id, refresh, tab, setTab, back, canWrite}: {id: string; refresh: number; tab: LeadTab; setTab: (tab: LeadTab) => void; back: () => void; canWrite: boolean}) {
-  const {data, error} = useData<Detail>('/leads/' + id, refresh, 4000);
+  const {data, error, snapshotAt} = useData<Detail>('/leads/' + id, refresh, 4000);
   const [closeState, setCloseState] = useState('');
   const [closeError, setCloseError] = useState('');
   if (error || !data) return <><button className="ghost" onClick={back}>Back to leads</button><Failure text={error}/>{!error && <Empty text="Loading lead…"/>}</>;
@@ -128,11 +137,12 @@ function LeadDetail({id, refresh, tab, setTab, back, canWrite}: {id: string; ref
   return <>
     <button className="ghost back" onClick={back}>← Back to leads</button>
     <div className="page-title"><div><h1>{q.company || q.need || 'Lead details'}</h1><p>{data.id} · {closeState || data.status}</p></div><div className="toolbar"><Pill value={data.scoring.classification}/>
-      {canWrite && !closeState && ['Follow-up Sent', 'Booked', 'Handed Over', 'Parked'].includes(data.status) && <button className="secondary" onClick={async () => {
+      {canWrite && !snapshotAt && !closeState && ['Follow-up Sent', 'Booked', 'Handed Over', 'Parked'].includes(data.status) && <button className="secondary" onClick={async () => {
         try { const result = await api<{status: string}>('/leads/' + id + '/close', {}); setCloseState(result.status); setCloseError(''); }
         catch (failure) { setCloseError((failure as Error).message); }
       }}>Close lead</button>}</div></div>
     <Failure text={closeError}/>
+    {snapshotAt && <small className="muted">Lead details from the recording snapshot</small>}
     <nav className="tabs" aria-label="Lead details">{leadTabs.map(item => <button key={item} aria-current={tab === item ? 'page' : undefined} className={tab === item ? 'active' : ''} onClick={() => setTab(item)}>{item}</button>)}</nav>
     {tab === 'Decision' && <div className="grid two">
       <Panel title="Score breakdown" subtitle={data.scoring.reason || 'No classification recorded'}><div className="body">
@@ -144,7 +154,7 @@ function LeadDetail({id, refresh, tab, setTab, back, canWrite}: {id: string; ref
     {tab === 'Activity & booking' && <div className="grid two"><div className="stack">
       {data.threads.some(thread => thread.state.booking) && <Panel title="Simulated consultation" subtitle="Booking confirmed in the synthetic workspace"><dl className="kv">{data.threads.filter(thread => thread.state.booking).map(thread => <div key={thread.key}><dt>{thread.state.booking?.platform}</dt><dd>{thread.state.booking?.reference}</dd></div>)}</dl></Panel>}
       <Panel title="Conversation state"><div className="body">{data.threads.length ? data.threads.map(thread => <details key={thread.key}><summary>{friendly(thread.source)} · {thread.consent ? 'Consent recorded' : 'No consent'}</summary>{thread.deadline && <p>Reply by {date(thread.deadline)}</p>}<pre>{pretty(thread.state)}</pre></details>) : <Empty text="No conversations."/>}</div></Panel></div><Panel title="Simulated outbound activity"><div className="body">{data.actions.length ? data.actions.map(action => <div className="delivery" key={action.id}><Pill value={action.status}/><p>{action.body || friendly(action.template)}</p><small>{action.attempts} {action.attempts === 1 ? 'attempt' : 'attempts'} {action.error && ' · ' + friendly(action.error)}</small></div>) : <Empty text="No outbound actions."/>}</div></Panel></div>}
-    {tab === 'What-if' && <WhatIf qualification={q}/>}
+    {tab === 'What-if' && (snapshotAt ? <Notice>What-if scores require the live API. Refresh to reconnect.</Notice> : <WhatIf qualification={q}/>)}
   </>;
 }
 
@@ -278,7 +288,7 @@ function ReviewInbox({refresh, reload, open, canWrite}: {refresh: number; reload
 }
 
 function Reliability({metrics, refresh, reload, canWrite}: {metrics?: Metrics; refresh: number; reload: () => void; canWrite: boolean}) {
-  const {data, error} = useData<Queue>('/queue', refresh, 2000);
+  const {data, error, snapshotAt} = useData<Queue>('/queue', refresh, metrics?.public_demo ? 12000 : 2000);
   const {data: lab} = useData<{faults: string[]}>(metrics?.faults_enabled ? '/lab' : null, refresh);
   const [fault, setFault] = useState('lost_ack');
   const [count, setCount] = useState(1);
@@ -298,6 +308,7 @@ function Reliability({metrics, refresh, reload, canWrite}: {metrics?: Metrics; r
         <label>Advance clock (hours)<input type="number" min={1} max={240} required value={hours} onChange={event => setHours(+event.target.value)}/></label><span className="muted">{metrics && date(metrics.clock)}</span><button className="secondary">Advance simulator clock</button></form></div>
     </Panel>}
     {!metrics?.faults_enabled && <Notice>{metrics?.public_demo ? 'This view shows persisted queue outcomes. Fault injection is available in local development.' : 'Fault injection is disabled. Enable it in development to test synthetic faults.'}</Notice>}
+    {snapshotAt && <small className="muted">Queue records from the recording snapshot</small>}
     <Failure text={error || actionError}/>{result && <Notice><code>{result}</code></Notice>}
     <Panel title="Outbound queue" subtitle="Pending, retrying and policy-blocked deliveries">
       {data?.actions.length ? <div className="table-scroll"><table><thead><tr><th>Template</th><th>Status</th><th>Attempts</th><th>Available</th><th>Reason</th><th>Recovery</th></tr></thead>
@@ -310,7 +321,7 @@ function Reliability({metrics, refresh, reload, canWrite}: {metrics?: Metrics; r
 }
 
 function Evaluation({refresh}: {refresh: number}) {
-  const {data, error} = useData<{runs: EvalRun[]}>('/evaluation', refresh);
+  const {data, error, snapshotAt} = useData<{runs: EvalRun[]}>('/evaluation', refresh);
   const [runId, setRunId] = useState('');
   const [mismatches, setMismatches] = useState(false);
   const run = data?.runs.find(item => item.run === runId)
@@ -322,6 +333,7 @@ function Evaluation({refresh}: {refresh: number}) {
   const paired = ['gemini-v1-fresh-holdout-paired', 'gemini-v3-fresh-holdout-paired']
     .map(id => data?.runs.find(item => item.run === id && item.mode === 'gemini' && item.complete));
   return <div className="stack"><Failure text={error}/>
+    {snapshotAt && <small className="muted">Evaluation artifacts from the recording snapshot</small>}
     {paired.every(item => item != null) && <Panel title="Live Gemini · V1 vs V3" subtitle={`Paired holdout · ${paired[0]?.summary.scenarios} synthetic scenarios`}>
       <div className="table-scroll"><table><thead><tr><th>Prompt</th><th>Classification accuracy</th><th>Hot recall</th><th>Routing accuracy</th></tr></thead><tbody>
         {paired.map(item => item && <tr key={item.run}><th scope="row">{item.prompt?.toUpperCase()}</th><td className="numeric">{exactPercent(item.summary.classification_accuracy)}</td><td className="numeric">{exactPercent(item.summary.hot_recall)}</td><td className="numeric">{exactPercent(item.summary.routing.rate)}</td></tr>)}
@@ -382,7 +394,9 @@ export function App() {
     navigate(leadLink(lead, next ?? (workflow ? 'Workflow timeline' : 'Decision'), workflow));
   }
   const publicDemo = metrics.data?.public_demo ?? false;
-  const canWrite = !publicDemo || operator;
+  const snapshotAt = metrics.snapshotAt ?? leads.snapshotAt;
+  const canWrite = !snapshotAt && (metrics.data?.public_demo === false || operator);
+  const connectionLabel = snapshotAt ? 'Recording snapshot' : metrics.error ? 'Disconnected' : metrics.data ? 'Database connected' : 'Connecting';
   const pageLeads = (leads.data ?? []).filter(lead => filter === 'All leads' || lead.scoring.classification === filter);
   const titles: Partial<Record<View, string>> = {'Lead CRM': 'Pipeline and qualification records', 'Workflow explorer': 'Inspect persisted workflow execution by lead', 'Conversations': 'Test capture, clarification and synthetic booking', 'Human review': 'Handle escalated cases and record reviewer feedback', 'Evaluation studio': 'Inspect prompt performance and safety regression results', 'Reliability lab': 'Observe recovery and manage failed work'};
   return <div className="shell">
@@ -392,8 +406,8 @@ export function App() {
       <nav aria-label="Main navigation"><div className="nav-title">WORKSPACE</div>{views.map((item, index) => {const Icon = navIcons[index]; return <button className={view === item ? 'active' : ''} aria-current={view === item ? 'page' : undefined} key={item} onClick={() => go(item)}><Icon size={19}/><span>{item}</span>{view === item && <span className="nav-dot"/>}</button>;})}</nav>
       <div className="sidebar-bottom"><div className="simulation-label"><span className="sim-light"/> Simulation workspace</div><button onClick={() => setSettings(true)}><Settings2 size={18}/> Workspace access</button></div>
     </aside>
-    <div className="workspace"><header className="topbar"><div className="breadcrumbs"><button className="icon-button menu" aria-label="Open navigation" onClick={() => setMobile(true)}><Menu size={21}/></button><span>Workspace</span><ChevronRight size={14}/><strong>{view}</strong>{leadId && <><ChevronRight size={14}/><strong>Lead detail</strong></>}</div><div className="top-actions"><span className="connection"><span className={metrics.error ? 'offline' : ''}/>{metrics.error ? 'Disconnected' : metrics.data ? 'Database connected' : 'Connecting'}</span><button className="icon-button" title="Refresh workspace" aria-label="Refresh workspace" onClick={reload}><RefreshCw size={17}/></button><button className="primary new-lead" onClick={() => go('Conversations')}><Plus size={18}/> Simulate lead</button></div></header>
-      <main><Failure text={metrics.error}/>{notFound ? <Panel title="Page not found"><div className="body"><button className="secondary" onClick={() => go('Overview')}>Return to overview</button></div></Panel> : leadId ? <LeadDetail key={leadId} id={leadId} refresh={refresh} tab={tab} setTab={next => navigate(leadLink(leadId, next, view === 'Workflow explorer'), false)} canWrite={canWrite} back={() => navigate(pages[view])}/> : view === 'Overview' ? <Overview metrics={metrics.data} leads={leads.data ?? []} go={go} open={open}/> : <>
+    <div className="workspace"><header className="topbar"><div className="breadcrumbs"><button className="icon-button menu" aria-label="Open navigation" onClick={() => setMobile(true)}><Menu size={21}/></button><span>Workspace</span><ChevronRight size={14}/><strong>{view}</strong>{leadId && <><ChevronRight size={14}/><strong>Lead detail</strong></>}</div><div className="top-actions"><span className="connection"><span className={snapshotAt ? 'snapshot' : metrics.error ? 'offline' : ''}/>{connectionLabel}</span><button className="icon-button" title="Refresh workspace" aria-label="Refresh workspace" onClick={reload}><RefreshCw size={17}/></button><button className="primary new-lead" onClick={() => go('Conversations')}><Plus size={18}/> {publicDemo ? 'Demo cases' : 'Simulate lead'}</button></div></header>
+      <main>{snapshotAt ? <SnapshotNote capturedAt={snapshotAt}/> : <Failure text={metrics.error}/>} {notFound ? <Panel title="Page not found"><div className="body"><button className="secondary" onClick={() => go('Overview')}>Return to overview</button></div></Panel> : leadId ? <LeadDetail key={leadId} id={leadId} refresh={refresh} tab={tab} setTab={next => navigate(leadLink(leadId, next, view === 'Workflow explorer'), false)} canWrite={canWrite} back={() => navigate(pages[view])}/> : view === 'Overview' ? <Overview metrics={metrics.data} leads={leads.data ?? []} go={go} open={open}/> : <>
         <div className="page-title"><div><h1>{view}</h1><p>{titles[view]}</p></div></div>
         {view === 'Workflow explorer' && <WorkflowMap/>}
         {(view === 'Lead CRM' || view === 'Workflow explorer') && <Panel title={view === 'Lead CRM' ? 'Lead directory' : 'Explore a lead timeline'} action={<div className="toolbar"><label className="search"><Search size={17}/><input aria-label="Search leads" placeholder="Search leads…" value={search} onChange={event => setSearch(event.target.value)}/></label><select aria-label="Filter classification" value={filter} onChange={event => setFilter(event.target.value)}>{['All leads', ...bands].map(band => <option key={band}>{band}</option>)}</select></div>}><Failure text={leads.error}/>{leads.data ? <LeadsTable leads={pageLeads} open={open}/> : <Empty text="Loading leads…"/>}</Panel>}

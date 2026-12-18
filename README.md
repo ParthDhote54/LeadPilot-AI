@@ -8,7 +8,7 @@ LeadPilot brings website and Instagram-style inquiries into one CRM. Gemini prop
 
 [Run locally](#start-locally) · [Measured results](#live-gemini-v1-vs-v3) · [Screenshots](#application-screenshots) · [Assignment documents](#assignment-documents)
 
-[Release and hosting status](docs/hosting.md) · [Nine-page recording guide](docs/demo-recording.md)
+[Open the hosted demo](https://leadpilot-ai-7zz.pages.dev/) · [Release verification](docs/hosting.md) · [Nine-page recording guide](docs/demo-recording.md)
 
 ## Live Gemini V1 vs V3
 
