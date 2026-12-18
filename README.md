@@ -8,6 +8,8 @@ LeadPilot brings website and Instagram-style inquiries into one CRM. Gemini prop
 
 [Run locally](#start-locally) · [Measured results](#live-gemini-v1-vs-v3) · [Screenshots](#application-screenshots) · [Assignment documents](#assignment-documents)
 
+[Release and hosting status](docs/hosting.md) · [Nine-page recording guide](docs/demo-recording.md)
+
 ## Live Gemini V1 vs V3
 
 **V3 improved classification accuracy by 24.0 percentage points and end-to-end routing by 37.9 points** on the same paired holdout.
@@ -29,10 +31,14 @@ The [historical evaluation report](docs/evaluation-report.md) preserves the orig
 
 ## Application screenshots
 
-![Dashboard showing completed Hot, Warm, Cold, and adversarial synthetic demo cases](docs/screenshots/submission-gate.jpg)
+![Polished local dashboard showing live synthetic pipeline metrics](docs/screenshots/release-dashboard.jpg)
+
+![Local Evaluation Studio comparing the actual live Gemini V1 and V3 runs](docs/screenshots/release-evaluation.jpg)
 
 <details>
-<summary>Explainable scoring and action authorization</summary>
+<summary>Audited demo cases, scoring and action authorization</summary>
+
+![Audited dashboard showing Hot, Warm, Cold and adversarial demo cases](docs/screenshots/submission-gate.jpg)
 
 ![Grounded score components and a Hot lead routed to clarification](docs/screenshots/routing-audit.jpg)
 

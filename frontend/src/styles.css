@@ -38,7 +38,7 @@ footer{max-width:1510px;margin:auto;padding:0 clamp(16px,3vw,38px) 22px;display:
 .primary,.secondary,.ghost,.icon-button,.chip{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;border:1px solid transparent;border-radius:8px;white-space:nowrap;font-size:12px;font-weight:700}
 .primary{background:var(--blue);color:white;padding:0 14px}
 .primary:hover{background:#174bc0}
-.secondary{background:white;border-color:#d8e2f2;padding:0 12px}
+.secondary{background:white;border-color:#d8e2f2;color:var(--ink);padding:0 12px}
 .secondary:hover,.chip:hover,.icon-button:hover{background:#edf3ff}
 .ghost,.icon-button{background:transparent;color:#2c5ab9;padding:0 5px}
 .ghost:hover{color:#103888;text-decoration:underline}

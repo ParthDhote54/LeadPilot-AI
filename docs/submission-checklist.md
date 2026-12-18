@@ -8,6 +8,7 @@
 - [x] Candidate authorized archival code and documentation for publication. [Public repository](https://github.com/ParthDhote54/LeadPilot-AI)
 - [ ] Record and review a 3–5 minute demo of Hot, Warm, Cold and adversarial leads. Keep recording on the synthetic workspace. [Recording script](demo-script.md)
 - [ ] Review AI assistance disclosure and rehearse the design trade-offs. [Disclosure](ai-assistance-disclosure.md) · [Walkthrough](interview-walkthrough.md)
+- [ ] Confirm the deadline with Prewise before accepting the form’s attestation. The form says December 9, 2026. The recruitment email says December 18, 2026.
 - [ ] Add the public repository, demo video and document links to the submission. Obtain candidate authorization before submitting by the invitation deadline.
 
 Container startup remains unverified on this host. The native setup is the verified demo path. [Verification](verification.md)
