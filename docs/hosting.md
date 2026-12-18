@@ -14,8 +14,8 @@ Cloudflare Pages serves the React frontend. Render Free runs FastAPI with a sing
 | Neon seed | Ten synthetic leads persisted. The database recorded one booked consultation, two follow-ups, two parked leads, one handover and one failed simulated delivery in the dead-letter queue. |
 | Neon-backed API smoke | The production-mode API ran on loopback and connected to hosted PostgreSQL. It verified the four demo cases, the dead-letter queue, exact-origin CORS and denied anonymous mutations. Both authenticated channels processed into one CRM lead, replay returned the original receipt, and no message was sent for the parked lead. The first read-only pass saw a transient database 503. The complete rerun passed. |
 | Render API | The public readiness check returned `ready` and queried Neon. The hosted smoke verified all four seeded scenarios, the dead-letter outcome, exact-origin CORS, blocked anonymous mutations, and the archived live evaluation comparison. The two authenticated webhook requests persisted as one lead, and a replay returned its original receipt. |
-| Cloudflare Pages | All nine recording requests returned HTTP 200. The served JavaScript matched the scanned production build. The bundle contained the public Render origin and no deployment credentials or localhost API references. |
-| Free-tier availability | Two Render cold-start cycles were observed. During a later idle window, the edge returned 502 before a service instance became available. |
+| Cloudflare Pages | All nine recording URLs rendered in the browser. The Hot booking survived reload and hid operator actions in the recording snapshot. The Pages build contained the public Render origin and no deployment credentials or localhost API references. [Browser screenshots](../README.md#application-screenshots) |
+| Free-tier availability | Render served the initial live smoke. Later cold-start checks returned 502, including after the recovery deployment went idle. All nine recording URLs were then rechecked with the labeled snapshot visible. |
 | Docker runtime | Container startup remains unverified. |
 
 ## Hosted security and runtime

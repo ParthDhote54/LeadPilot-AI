@@ -31,9 +31,22 @@ The [historical evaluation report](docs/evaluation-report.md) preserves the orig
 
 ## Application screenshots
 
+![Public LeadPilot dashboard displaying the dated read-only recording snapshot](docs/screenshots/hosted-dashboard.jpg)
+
+![Public Evaluation Studio comparing the archived live Gemini V1 and V3 runs](docs/screenshots/hosted-evaluation.jpg)
+
+<details>
+<summary>Published booking, reliability and local views</summary>
+
+![Public booking page showing the persisted simulated consultation](docs/screenshots/hosted-booking.jpg)
+
+![Public Reliability Lab showing the persisted simulated delivery failure](docs/screenshots/hosted-reliability.jpg)
+
 ![Polished local dashboard showing live synthetic pipeline metrics](docs/screenshots/release-dashboard.jpg)
 
 ![Local Evaluation Studio comparing the actual live Gemini V1 and V3 runs](docs/screenshots/release-evaluation.jpg)
+
+</details>
 
 <details>
 <summary>Audited demo cases, scoring and action authorization</summary>
