@@ -8,7 +8,7 @@ LeadPilot brings website and Instagram-style inquiries into one CRM. Gemini prop
 
 [Run locally](#start-locally) · [Measured results](#live-gemini-v1-vs-v3) · [Screenshots](#application-screenshots) · [Assignment documents](#assignment-documents)
 
-[Open the hosted demo](https://leadpilot-ai-7zz.pages.dev/) · [Release verification](docs/hosting.md) · [Nine-page recording guide](docs/demo-recording.md)
+[Open the hosted demo](https://leadpilot-ai-7zz.pages.dev/) · [Watch the 4:30 demo video](https://drive.google.com/file/d/13Z5Qq_OSwSeqSTUr2AY0LfS2Owigby9Q/view?usp=sharing) · [Release verification](docs/hosting.md) · [Nine-page recording guide](docs/demo-recording.md)
 
 ## Live Gemini V1 vs V3
 
@@ -174,7 +174,7 @@ Use the activated virtual environment or its direct Python path. Set `LEADPILOT_
 | Scoring rubric | [Hot, Warm, and Cold scoring](docs/scoring-rubric.md) |
 | Evaluation report | [Paired live results and failure audit](docs/final-evaluation-report.md) · [Historical report](docs/evaluation-report.md) |
 | Mini PRD | [Users, scope, metrics, and risks](docs/mini-prd.md) |
-| Demo video | Recording pending · [Four-minute recording script](docs/demo-script.md) |
+| Demo video | [Watch the 4:30 demo video](https://drive.google.com/file/d/13Z5Qq_OSwSeqSTUr2AY0LfS2Owigby9Q/view?usp=sharing) · [Recording script](docs/demo-script.md) |
 | Reflection | [Limitations, latency, cost, and next steps](docs/reflection.md) |
 
 [Official requirements crosswalk](docs/requirements-traceability.md) · [Submission audit](docs/submission-audit.md) · [Security review](docs/security-review.md) · [AI assistance disclosure](docs/ai-assistance-disclosure.md) · [Candidate walkthrough](docs/interview-walkthrough.md) · [Submission checklist](docs/submission-checklist.md)
